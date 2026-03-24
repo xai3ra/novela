@@ -1,5 +1,5 @@
-# Use a Java 8 runtime as a parent image
-FROM openjdk:8-jre-alpine
+# Use a reliable Java 8 runtime as a parent image
+FROM eclipse-temurin:8-jre-alpine
 
 # Set the working directory to /app
 WORKDIR /app
