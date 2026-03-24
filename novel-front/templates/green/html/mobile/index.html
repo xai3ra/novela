@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+
+
+    <title th:text="${application.website.name}"></title>
+
+    <meta name="keywords" th:content="${application.website.keyword}" />
+    <meta name="description" th:content="${application.website.description}" />
+
+
+    <div th:include="mobile/common/css :: css"></div>
+
+    <style>
+        /* Comfortable theme for mobile */
+        :root {
+            --bg-primary: #fdfcfa;
+            --bg-secondary: #f8f6f3;
+            --bg-tertiary: #f0ebe6;
+            --bg-card: #ffffff;
+            --bg-hover: #fef9f5;
+            --accent-primary: #d4735e;
+            --accent-secondary: #e6a855;
+            --accent-hover: #c26550;
+            --text-primary: #2d2d2d;
+            --text-secondary: #6b6b6b;
+            --text-tertiary: #999999;
+            --border-light: #e8e3dd;
+            --border-medium: #d4cfc9;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .layui-elem-quote {
+            background: var(--bg-card);
+            border-left: 4px solid var(--accent-primary);
+            color: var(--text-primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .layui-btn {
+            background: var(--accent-primary);
+            color: #fff;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .layui-btn:hover {
+            background: var(--accent-hover);
+        }
+
+        .layui-container {
+            background: var(--bg-primary);
+        }
+
+        .line-limit-length {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* 新增书名多行显示样式 */
+        .book-name-wrap {
+            word-wrap: break-word;
+            word-break: break-all;
+            white-space: normal;
+            height: auto;
+            text-align: center;
+            margin-top: 5px;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* 统一简介显示样式 */
+        .book-desc-wrap {
+            color: var(--text-secondary);
+            height: 60px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            text-overflow: ellipsis;
+            word-break: break-all;
+            line-height: 20px;
+            font-size: 12px;
+            padding: 0;
+            margin: 0;
+            width: 100%;
+        }
+
+        /* TOP TRENDINGS简介特殊样式 */
+        #hotRecBooks .book-desc-wrap {
+            padding: 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        #hotRecBooks>div {
+            background: var(--bg-card);
+            border-radius: 8px;
+            padding: 10px;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+        }
+
+        #hotRecBooks>div:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+            transform: translateY(-2px);
+        }
+
+        /* 确保所有书籍信息容器利用更多空间 */
+        #hotRecBooks ul {
+            padding-left: 0;
+            margin-left: 0;
+            width: 100%;
+        }
+
+        /* 进一步优化TOP TRENDINGS布局 */
+        #hotRecBooks .layui-col-xs7,
+        #hotRecBooks .layui-col-sm8,
+        #hotRecBooks .layui-col-md8,
+        #hotRecBooks .layui-col-lg8 {
+            padding-left: 0;
+            padding-right: 0;
+        }
+
+        .layui-nav .layui-nav-item {
+            position: relative;
+            display: inline-block;
+            vertical-align: middle;
+            line-height: 50px;
+        }
+
+        body ul.layui-nav li.layui-nav-item a {
+            display: block;
+            transition: all .3s;
+            -webkit-transition: all .3s;
+        }
+
+        .user_link {
+            vertical-align: middle;
+            line-height: 40px;
+            float: right;
+            color: var(--accent-primary);
+            padding: 11px 12px 0;
+        }
+
+        .user_link a {
+            color: var(--accent-primary);
+        }
+
+        .user_link svg path {
+            fill: var(--accent-primary);
+        }
+    </style>
+
+
+</head>
+
+<body>
+
+
+    <!-- 你的HTML代码 -->
+    <a name="top"></a>
+    <div style="height: 40px;">
+        <div style="line-height: 50px;width: 120px;float:left;padding-left: 10px"><img style="width: 150px;"
+                th:src="${application.website.logo}">
+        </div>
+        <div class="user_link">
+            <a style="padding-right: 3px" href="javascript:void(0)" onclick="checkFavorites()">
+                <svg t="1693622464904" class="icon" viewBox="0 0 1097 1024" version="1.1"
+                    xmlns="http://www.w3.org/2000/svg" p-id="3653" width="23px" height="23px">
+                    <path
+                        d="M998.58390632 852.14701166H126.84569332A41.51236 41.51236 0 0 0 85.33333332 893.65937166v62.26854a41.51236 41.51236 0 0 0 41.51236 41.51236h871.738213a41.51236 41.51236 0 0 0 41.51236-41.51236v-62.26854a41.51236 41.51236 0 0 0-41.51236-41.51236z m-29.293426 83.014048h-813.172704a8.537246 8.537246 0 0 1-8.537246-8.537246v-3.681687a8.537246 8.537246 0 0 1 8.537246-8.537247h813.172704a8.537246 8.537246 0 0 1 8.537246 8.537247v3.681687a8.537246 8.537246 0 0 1-8.537246 8.537246zM126.84569332 810.63465166h124.537079a41.51236 41.51236 0 0 0 41.51236-41.51236V229.47228566a41.51236 41.51236 0 0 0-41.51236-41.51236H126.84569332A41.51236 41.51236 0 0 0 85.33333332 229.47228566v539.650006a41.51236 41.51236 0 0 0 41.51236 41.51236zM156.72605532 246.49342066h64.883071a12.805869 12.805869 0 0 1 12.805869 12.805869v479.995998a12.805869 12.805869 0 0 1-12.805869 12.80587H156.72605532a12.805869 12.805869 0 0 1-12.80587-12.80587V259.29928966a12.805869 12.805869 0 0 1 12.80587-12.805869z m239.939305 564.141231h124.53708a41.51236 41.51236 0 0 0 41.51236-41.51236V278.62548066l291.653674 510.335237 0.266789 0.480221a41.619075 41.619075 0 0 0 56.826045 15.527116l107.932136-62.962191A42.600859 42.600859 0 0 0 1034.18422332 684.02729066L727.73976932 147.49337866l-0.266789-0.48022a41.619075 41.619075 0 0 0-56.826045-15.527116l-107.932135 62.962191V84.17902666A41.51236 41.51236 0 0 0 521.20244032 42.66666666h-124.53708a41.51236 41.51236 0 0 0-41.51236 41.51236v684.943265a41.51236 41.51236 0 0 0 41.51236 41.51236z m296.295802-597.938055a3.735045 3.735045 0 0 1 5.122348 1.376631l259.841761 454.608363a12.805869 12.805869 0 0 1-4.663471 17.415982l-56.271124 32.825712a12.805869 12.805869 0 0 1-17.544041-4.663471L624.11894332 267.59109066a12.805869 12.805869 0 0 1 4.663471-17.415983zM426.49236432 101.20016166h64.883072a12.805869 12.805869 0 0 1 12.805869 12.805869v625.289257a12.805869 12.805869 0 0 1-12.805869 12.80587h-64.883072a12.805869 12.805869 0 0 1-12.805869-12.80587V114.00603066a12.805869 12.805869 0 0 1 12.805869-12.805869z m0 0"
+                        p-id="3654" fill="#66CDAA"></path>
+                </svg>
+            </a>
+            <a href="javascript:void(0)" onclick="checkUserCenter()">
+                <svg t="1698639187751" class="icon" viewBox="0 0 1024 1024" version="1.1"
+                    xmlns="http://www.w3.org/2000/svg" p-id="4190" width="23" height="23">
+                    <path
+                        d="M704 329.152C704 209.365333 622.848 128 512 128s-192 81.365333-192 201.152C320 454.762667 407.146667 554.666667 512 554.666667s192-99.904 192-225.514667z m42.666667 0C746.666667 476.714667 642.176 597.333333 512 597.333333s-234.666667-120.618667-234.666667-268.181333C277.333333 181.546667 381.824 85.333333 512 85.333333s234.666667 96.213333 234.666667 243.818667zM512.106667 640c408.96 0 404.864 256.512 404.864 256.512 3.093333 23.274667-13.482667 42.154667-37.098667 42.154667H144.32c-23.573333 0-41.088-19.136-37.077333-42.154667 0 0-4.096-256.512 404.864-256.512zM149.909333 896l0.064 3.861333-0.704 3.968c0.682667-3.882667-2.837333-7.829333-4.949333-7.829333H879.872c-2.154667 0-5.504 3.818667-5.205333 6.144l-0.426667-3.157333 0.064-3.157334c0-0.853333-0.128-3.349333-0.533333-7.125333a161.813333 161.813333 0 0 0-4.266667-23.082667 192.96 192.96 0 0 0-35.242667-71.104C780.330667 725.461333 678.634667 682.666667 512.106667 682.666667c-166.549333 0-268.224 42.794667-322.176 111.850666a192.96 192.96 0 0 0-35.242667 71.104c-2.176 8.426667-3.541333 16.192-4.266667 23.082667a81.045333 81.045333 0 0 0-0.512 7.296z"
+                        fill="#66CDAA" p-id="4191"></path>
+                </svg>
+            </a>
+
+        </div>
+    </div>
+
+
+    <div class="layui-container" style="padding-left: 2%">
+        <div class="layui-row">
+
+            <div class="layui-col-xs10 layui-col-sm10 layui-col-md11 layui-col-lg11">
+                <input id="title" type="text" name="title" required lay-verify="required"
+                    placeholder="Introduzca el título o autor" autocomplete="off" class="layui-input">
+            </div>
+            <div class="layui-col-xs1" style="padding: 0 1% 1%">
+                <button onclick="searchBooks()" class="layui-btn" lay-submit lay-filter="formDemo">Busqueda</button>
+            </div>
+        </div>
+
+    </div>
+    <div style="height: 1px" class="layui-col-lg1"></div>
+    <div class="layui-collapse layui-col-lg10">
+        <div class="layui-colla-item">
+            <blockquote class="layui-elem-quote" style="text-align: left;font-size: 16px">
+                Recomendaciones Especiales
+            </blockquote>
+
+
+            <div class="layui-container" style="padding: 0px">
+
+                <div class="layui-row" style="text-align: center" id="currentWeek">
+                    <span th:each="book,iterStat : ${bookMap['4']}" th:if="${iterStat.index<3}">
+                        <a th:href="'/book/'+${book.bookId}+'.html'">
+                            <div style="padding: 1%" class="layui-col-xs4 layui-col-sm4 layui-col-md4 layui-col-lg4">
+                                <img style=" width:100px; height:125px; max-width:100%; max-height:100%;"
+                                    th:src="${book.picUrl}">
+
+                                <br>
+                                <span class="book-name-wrap" th:text="${book.bookName}"></span>
+
+                            </div>
+                        </a>
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="layui-colla-item">
+            <blockquote class="layui-elem-quote" style="text-align: left;font-size: 16px">
+                Más Populares
+            </blockquote>
+
+            <div class="layui-container">
+                <div class="layui-row" id="hotRecBooks">
+                    <div th:each="book,iterStat : ${bookMap['3']}" th:if="${iterStat.index<6}"
+                        style="margin-bottom: 5px" class="layui-col-xs12 layui-col-sm6 layui-col-md4 layui-col-lg4">
+                        <a th:href="'/book/'+${book.bookId}+'.html'">
+                            <div class="layui-col-xs4 layui-col-sm4 layui-col-md4 layui-col-lg4">
+                                <img style="width:100px; height:125px;" th:src="${book.picUrl}">
+
+                            </div>
+                            <div class="layui-col-xs8 layui-col-sm8 layui-col-md8 layui-col-lg8"
+                                style="padding-left: 0; padding-right: 0;">
+                                <ul style="padding-left: 0; margin-left: 0; width: 100%;">
+                                    <li style="padding-bottom: 2px" class="book-name-wrap" th:text="${book.bookName}">
+                                    </li>
+                                    <li style="padding-bottom: 2px;color: #a6a6a6"
+                                        th:text="'Autor：'+${book.authorName}"></li>
+                                    <li class="book-desc-wrap" th:utext="${book.bookDesc}"></li>
+                                </ul>
+                            </div>
+                            <div style="font-style: italic"
+                                class="layui-col-xs2 layui-col-sm2 layui-col-md2 layui-col-lg2"></div>
+                        </a>
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+    </div>
+    <div style="clear: both"></div>
+    <div style="height: 1px" class="layui-col-lg1"></div>
+    <div class="layui-colla-item layui-col-lg10"
+        style="border-width: 1px;border-style: solid;border-radius: 2px;border-top-width: 0px"><a
+            href="javascript:moreNewBooks()">
+            <blockquote class="layui-elem-quote" style="text-align: left;color: #000;font-size: 16px">Últimas
+                actualizaciones
+                <div style="float: right; margin-right: 20px"><i style="font-size: 14px;color:#666"
+                        class="layui-icon">Ver más&#xe65b;</i>
+                </div>
+            </blockquote>
+        </a>
+        <div class="layui-colla-content layui-show">
+
+            <div class="layui-container" style="padding-left: 2px;padding-right: 5px">
+                <div class="layui-row" id="updateRankBooks">
+
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+    </div>
+
+    <div style="clear: both"></div>
+    <div th:replace="mobile/common/footer :: footer">
+    </div>
+    <div th:replace="mobile/common/js :: js">
+    </div>
+
+    <script src="/mobile/js/wap_collect.js"></script>
+
+
+    <script>
+
+
+        //更新榜单查询
+        $.ajax({
+            type: "get",
+            url: "/book/listUpdateRank",
+            data: {},
+            dataType: "json",
+            success: function (data) {
+                if (data.code == 200) {
+                    var updateRankBooks = data.data;
+                    var updateRankBookHtml = "";
+                    for (var i = 0; i < updateRankBooks.length; i++) {
+
+                        var updateRankBook = updateRankBooks[i];
+                        if (updateRankBook.bookDesc) {
+                            updateRankBook.bookDesc = updateRankBook.bookDesc.replace(/<[^>]+>/g, "").replace(/\s+/g, "");
+                        }
+
+                        updateRankBookHtml += ("<div style=\"padding-bottom: 30px\"\n" +
+                            "                     class=\"layui-col-xs12 layui-col-sm6 layui-col-md6 layui-col-lg6\">\n" +
+                            "\n" +
+                            "                    <a href=\"/book/" + updateRankBook.id + ".html\">\n" +
+                            "                        <div class=\"line-limit-length layui-col-xs8 layui-col-sm6 layui-col-md6 layui-col-lg6\"><span '>" + (i + 1) + "." + updateRankBook.bookName + "</span> - <span class=\"layui-elip\" style='color: #a6a6a6;'>" + updateRankBook.authorName + "</span>\n" +
+                            "                        </div>\n" +
+                            "                        <div class=\"layui-col-sm3 layui-col-md3 layui-col-lg3\"\n" +
+                            "                             style=\"color: #FF5722;float: right;margin-right:5px\"><i>" + updateRankBook.lastIndexUpdateTime + "</i></div>\n" +
+                            "\n" +
+                            "                        <div style=\"clear: both\"></div>\n" +
+                            "                        <div style=\"padding-left: 5px;padding-top: 5px\"\n" +
+                            "                             class=\"book-desc-wrap layui-col-md11 layui-col-sm11 layui-col-lg11\">Sinopsis:　　" + updateRankBook.bookDesc + "" +
+                            "                    </div></a>\n" +
+                            "                </div>");
+
+
+                    }
+                    $("#updateRankBooks").html(updateRankBookHtml);
+                } else {
+                    layer.alert(data.msg);
+                }
+
+            }
+            ,
+            error: function () {
+                layer.alert('Error de internet');
+            }
+        })
+
+        // 初始化页面加载完成后执行的操作
+        $(document).ready(function () {
+            // 确保所有AJAX请求都带上Authorization头
+            setupAjaxAuthHeader();
+
+            // 添加定时刷新token机制（每5分钟刷新一次）
+            setInterval(function () {
+                refreshAuthToken();
+            }, 5 * 60 * 1000);
+
+            // 延迟一小段时间执行，允许其他初始化完成
+            setTimeout(function () {
+                // 检查内容区域是否为空，如果为空则自动加载
+                if ($("#hotRecBooks").children().length === 0) {
+                    loadTrendingBooks();
+                }
+                if ($("#currentWeek").children().length === 0) {
+                    loadSpecialRecommendations();
+                }
+            }, 500);
+        });
+
+        // 确保所有AJAX请求都带上Authorization头
+        function setupAjaxAuthHeader() {
+            $.ajaxSetup({
+                beforeSend: function (xhr, settings) {
+                    // 获取当前的Authorization cookie
+                    var token = $.cookie('Authorization');
+                    if (token) {
+                        xhr.setRequestHeader('Authorization', token);
+                    }
+                }
+            });
+        }
+
+        // 刷新Authorization token
+        function refreshAuthToken() {
+            // 如果有缓存的用户信息，说明曾经登录过，尝试刷新token
+            var cachedUserInfo = localStorage.getItem('userInfoCache');
+            if (cachedUserInfo) {
+                console.log("定时刷新认证Token");
+                // 静默刷新token，不影响用户体验
+                $.ajax({
+                    type: "post", // 确保使用POST请求，与后端接口匹配
+                    url: "/user/refreshToken",
+                    data: {},
+                    dataType: "json",
+                    success: function (data) {
+                        if (data.code === 200) {
+                            // 更新本地存储的token
+                            if (data.data && data.data.token) {
+                                // 更新userInfoCache中的时间戳
+                                try {
+                                    var userInfo = JSON.parse(cachedUserInfo);
+                                    userInfo.timestamp = new Date().getTime();
+                                    localStorage.setItem('userInfoCache', JSON.stringify(userInfo));
+                                } catch (e) {
+                                    console.error("更新缓存时间戳失败:", e);
+                                }
+                                console.log("Token刷新成功");
+                            }
+                        } else {
+                            console.warn("Token刷新失败：", data.msg);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("Token刷新请求失败:", status, error);
+                    }
+                });
+            }
+        }
+
+
+        function moreNewBooks(event) {
+            window.location.href = "/book/book_ranking.html?sortBy=last_index_update_time";
+        }
+
+        function searchBooks() {
+            var keywords = $("#title").val();
+            window.location.href = "/book/book_ranking.html?keyword=" + encodeURI(keywords);
+        }
+
+        function toMyCollect() {
+            var token = localStorage.getItem("token");
+            if (token) {
+                window.location.href = "/book/book_ranking.html?token=" + token;
+            } else {
+                window.location.href = "/user/login.html";
+            }
+        }
+
+        function checkLoginStatus() {
+            return new Promise((resolve, reject) => {
+                // 首先检查缓存中是否有用户信息
+                var cachedUserInfo = localStorage.getItem('userInfoCache');
+                if (cachedUserInfo) {
+                    try {
+                        var userInfo = JSON.parse(cachedUserInfo);
+                        // 检查缓存是否在24小时内
+                        var currentTime = new Date().getTime();
+                        var cacheTime = userInfo.timestamp || 0;
+
+                        // 如果缓存不超过24小时，则认为用户已登录
+                        if (currentTime - cacheTime < 24 * 60 * 60 * 1000) {
+                            console.log("使用缓存验证登录状态");
+                            // 在后台尝试更新用户信息，但不阻塞UI
+                            refreshUserInfoInBackground();
+                            return resolve(true);
+                        }
+                    } catch (e) {
+                        console.error("解析缓存用户信息出错:", e);
+                    }
+                }
+
+                // 如果没有有效缓存，则发送请求检查登录状态
+                $.ajax({
+                    type: "get",
+                    url: "/user/userInfo",
+                    data: {},
+                    dataType: "json",
+                    timeout: 10000, // 设置超时时间为10秒
+                    cache: false, // 禁用缓存
+                    success: function (data) {
+                        if (data.code === 200 && data.data) {
+                            // 更新缓存
+                            const userData = data.data;
+                            const nickname = userData.nickName || userData.username;
+                            var userInfo = {
+                                nickName: nickname,
+                                accountBalance: userData.accountBalance || 0,
+                                userPhoto: userData.userPhoto,
+                                timestamp: new Date().getTime()
+                            };
+                            localStorage.setItem('userInfoCache', JSON.stringify(userInfo));
+
+                            // 确保Authorization cookie存在
+                            refreshAuthCookie();
+                            resolve(true);
+                        } else {
+                            resolve(false);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("检查登录状态失败:", status, error);
+                        // 网络错误情况下，如果之前检查过缓存但已过期，仍然尝试使用
+                        if (cachedUserInfo && (status === "timeout" || status === "error" || status === "parsererror")) {
+                            console.log("网络错误，依然允许可能已过期的缓存验证");
+                            resolve(true);
+                        } else {
+                            resolve(false);
+                        }
+                    }
+                });
+            });
+        }
+
+        // 在后台刷新用户信息，不阻塞UI也不影响用户体验
+        function refreshUserInfoInBackground() {
+            $.ajax({
+                type: "get",
+                url: "/user/userInfo",
+                data: {},
+                dataType: "json",
+                cache: false, // 禁用缓存
+                success: function (data) {
+                    if (data.code === 200 && data.data) {
+                        // 更新缓存
+                        const userData = data.data;
+                        const nickname = userData.nickName || userData.username;
+                        var userInfo = {
+                            nickName: nickname,
+                            accountBalance: userData.accountBalance || 0,
+                            userPhoto: userData.userPhoto,
+                            timestamp: new Date().getTime()
+                        };
+                        localStorage.setItem('userInfoCache', JSON.stringify(userInfo));
+                        console.log("后台更新用户信息成功，刷新时间戳:", userInfo.timestamp);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.log("后台更新用户信息失败，但不影响当前操作:", status);
+                }
+            });
+        }
+
+        // 刷新Authorization cookie以延长会话时间
+        function refreshAuthCookie() {
+            // 检查是否有Authorization cookie
+            var authCookie = $.cookie('Authorization');
+            if (authCookie) {
+                // 重新设置相同的cookie以刷新过期时间
+                $.cookie('Authorization', authCookie, {
+                    path: '/',
+                    expires: 7, // 7天过期
+                    domain: window.location.hostname,
+                    secure: false,
+                    sameSite: 'Lax' // 使用Lax策略，允许第三方GET请求携带cookie
+                });
+                console.log("刷新认证Cookie成功");
+            }
+        }
+
+        // 防抖变量，防止重复点击
+        var isNavigating = false;
+        var lastNavigationTime = 0;
+
+        async function checkUserCenter() {
+            try {
+                // 防抖处理：如果正在导航或者距离上次导航不足1秒，则忽略点击
+                var now = new Date().getTime();
+                if (isNavigating || (now - lastNavigationTime < 1000)) {
+                    console.log("忽略快速重复点击");
+                    return;
+                }
+
+                // 设置导航状态
+                isNavigating = true;
+                lastNavigationTime = now;
+
+                // iOS Safari特殊处理
+                var isIOSSafari = /iPad|iPhone|iPod/.test(navigator.userAgent) &&
+                    !window.MSStream &&
+                    /Safari/i.test(navigator.userAgent) &&
+                    !/Chrome/i.test(navigator.userAgent);
+
+                if (isIOSSafari) {
+                    // 先检查是否有缓存可用
+                    var cachedUserInfo = localStorage.getItem('userInfoCache');
+                    var sessionToken = sessionStorage.getItem('Authorization');
+                    var cookieToken = $.cookie('Authorization');
+
+                    // 如果从sessionStorage能恢复令牌，先恢复
+                    if (sessionToken && (!cookieToken || cookieToken === "null")) {
+                        $.cookie('Authorization', sessionToken, {
+                            path: '/',
+                            domain: window.location.hostname,
+                            secure: window.location.protocol === 'https:'
+                        });
+
+                        $.ajaxSetup({
+                            headers: {
+                                'Authorization': sessionToken
+                            }
+                        });
+
+                        console.log("从sessionStorage恢复令牌到Cookie");
+                    }
+
+                    // 记录此次导航，以便个人中心页面能识别来源
+                    localStorage.setItem('lastImportantNavigation', Date.now());
+                    sessionStorage.setItem('lastPersonalCenterAttempt', Date.now());
+
+                    // 如果有userInfoCache，更新时间戳
+                    if (cachedUserInfo) {
+                        try {
+                            var userInfo = JSON.parse(cachedUserInfo);
+                            userInfo.timestamp = Date.now();
+                            localStorage.setItem('userInfoCache', JSON.stringify(userInfo));
+                        } catch (e) {
+                            console.error("更新缓存时间戳失败:", e);
+                        }
+                    }
+                }
+
+                // 检查登录状态
+                const isLoggedIn = await checkLoginStatus();
+                if (isLoggedIn) {
+                    // 使用sessionStorage保存导航状态，避免后退时再次校验
+                    sessionStorage.setItem('lastNavigation', 'userCenter');
+                    sessionStorage.setItem('navigationTime', new Date().getTime());
+
+                    // 添加时间戳和认证标记参数
+                    var targetUrl = '/user/userinfo.html?t=' + new Date().getTime();
+
+                    // 如果有令牌，添加认证标记
+                    if (cookieToken || sessionToken) {
+                        targetUrl += '&_auth=1';
+                    }
+
+                    window.location.href = targetUrl;
+                } else {
+                    window.location.href = '/user/login.html?originUrl=' + encodeURIComponent('/user/userinfo.html');
+                }
+            } catch (error) {
+                console.error("导航到个人中心出错:", error);
+                // 发生错误时，如果有缓存仍然允许访问
+                if (localStorage.getItem('userInfoCache')) {
+                    window.location.href = '/user/userinfo.html?t=' + new Date().getTime() + '&_auth=1';
+                } else {
+                    window.location.href = '/user/login.html?originUrl=' + encodeURIComponent('/user/userinfo.html');
+                }
+            } finally {
+                // 导航完成，重置状态
+                setTimeout(function () {
+                    isNavigating = false;
+                }, 1000);
+            }
+        }
+
+        async function checkFavorites() {
+            try {
+                const isLoggedIn = await checkLoginStatus();
+                if (isLoggedIn) {
+                    // 使用sessionStorage保存导航状态，避免后退时再次校验
+                    sessionStorage.setItem('lastNavigation', 'favorites');
+                    sessionStorage.setItem('navigationTime', new Date().getTime());
+
+                    window.location.href = '/user/favorites.html?t=' + new Date().getTime();
+                } else {
+                    window.location.href = '/user/login.html?originUrl=' + encodeURIComponent('/user/favorites.html');
+                }
+            } catch (error) {
+                console.error("导航到收藏夹出错:", error);
+                // 发生错误时，如果有缓存仍然允许访问
+                if (localStorage.getItem('userInfoCache')) {
+                    window.location.href = '/user/favorites.html?t=' + new Date().getTime();
+                } else {
+                    window.location.href = '/user/login.html?originUrl=' + encodeURIComponent('/user/favorites.html');
+                }
+            }
+        }
+
+        // 调试代码 - 获取bookMap数据
+        $.ajax({
+            type: "get",
+            url: "/book/listBookSetting",
+            data: {},
+            dataType: "json",
+            success: function (data) {
+                if (data.code == 200) {
+                    console.log("BookMap数据:", data.data);
+                    // 检查特别推荐和热门趋势相关的数据
+                    if (!data.data['3'] || data.data['3'].length === 0) {
+                        console.log("无法获取Top Trendings数据 (type=3)");
+                        // 动态添加热门趋势数据
+                        loadTrendingBooks();
+                    }
+                    if (!data.data['4'] || data.data['4'].length === 0) {
+                        console.log("无法获取特别推荐数据 (type=4)");
+                        // 动态添加特别推荐数据
+                        loadSpecialRecommendations();
+                    }
+                } else {
+                    console.error("获取bookMap失败:", data);
+                    // 如果获取bookMap失败，也自动加载替代数据
+                    loadTrendingBooks();
+                    loadSpecialRecommendations();
+                }
+            },
+            error: function (err) {
+                console.error("请求bookMap发生错误:", err);
+                // 如果请求失败，也自动加载替代数据
+                loadTrendingBooks();
+                loadSpecialRecommendations();
+            }
+        });
+
+        // 加载热门趋势数据
+        function loadTrendingBooks() {
+            $.ajax({
+                type: "get",
+                url: "/book/listTrendingBooks",
+                data: {},
+                dataType: "json",
+                success: function (data) {
+                    if (data.code == 200 && data.data) {
+                        var books = data.data;
+                        var html = "";
+                        for (var i = 0; i < Math.min(books.length, 6); i++) {
+                            var book = books[i];
+                            html += `<div style="margin-bottom: 5px" class="layui-col-xs12 layui-col-sm6 layui-col-md4 layui-col-lg4">
+                                <a href="/book/${book.id}.html">
+                                    <div class="layui-col-xs4 layui-col-sm4 layui-col-md4 layui-col-lg4">
+                                        <img style="width:100px; height:125px;" src="${book.picUrl}">
+                                    </div>
+                                    <div class="layui-col-xs8 layui-col-sm8 layui-col-md8 layui-col-lg8" style="padding-left: 0; padding-right: 0;">
+                                        <ul style="padding-left: 0; margin-left: 0; width: 100%;">
+                                            <li style="padding-bottom: 2px" class="book-name-wrap">${book.bookName}</li>
+                                            <li style="padding-bottom: 2px;color: #a6a6a6">Autor：${book.authorName}</li>
+                                            <li class="book-desc-wrap">${book.bookDesc ? book.bookDesc.replace(/<[^>]+>/g, "").replace(/\s+/g, "") : ""}</li>
+                                        </ul>
+                                    </div>
+                                </a>
+                            </div>`;
+                        }
+                        $("#hotRecBooks").html(html);
+                    }
+                }
+            });
+        }
+
+        // 加载特别推荐数据
+        function loadSpecialRecommendations() {
+            $.ajax({
+                type: "get",
+                url: "/book/listSpecialRecommendations",
+                data: {},
+                dataType: "json",
+                success: function (data) {
+                    if (data.code == 200 && data.data) {
+                        var books = data.data;
+                        var html = "";
+                        for (var i = 0; i < Math.min(books.length, 3); i++) {
+                            var book = books[i];
+                            html += `<span>
+                                <a href="/book/${book.id}.html">
+                                    <div style="padding: 1%" class="layui-col-xs4 layui-col-sm4 layui-col-md4 layui-col-lg4">
+                                        <img style="width:100px; height:125px; max-width:100%; max-height:100%;" src="${book.picUrl}">
+                                        <br>
+                                        <span class="book-name-wrap">${book.bookName}</span>
+                                    </div>
+                                </a>
+                            </span>`;
+                        }
+                        $("#currentWeek").html(html);
+                    }
+                }
+            });
+        }
+
+    </script>
+
+
+</body>
+
+</html>

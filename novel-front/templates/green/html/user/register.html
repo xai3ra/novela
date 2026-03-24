@@ -1,0 +1,262 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head th:replace="common/header :: common_head(~{::title},~{::meta},~{::link},~{})">
+    <title th:text="'Registro'+${application.website.name}"></title>
+    <meta name="keywords" th:content="'Registro,Centro personal,'+${application.website.name}+'小说,'+${application.website.name}"/>
+    <meta name="description"
+          th:content="${application.website.name}+'Las novelas se actualizan diariamente novelas por entregas, lista de novelas, proporcionar novelas románticas, novelas urbanas, novelas de fantasía, cruce de novelas, novelas juveniles, presidente mansión novelas, novelas de la red, novelas gratis, novelas completas, novelas de debut, el último capítulo de novelas gratis para leer, el maravilloso en el'+${application.website.name}+' novelas！'"/>
+    <link href="/images/favicon.ico" type="image/x-icon" rel="shortcut icon"/>
+    <link rel="stylesheet" href="/css/user.css" />
+</head>
+<body class="">
+
+<div th:replace="common/top :: top('')">
+</div>
+
+<div class="main box_center cf">
+    <div class="userBox cf">
+        <form method="post" action="./register.html" id="form2" class="layui-form">
+            <div class="user_l">
+                <h3 th:text="'Registra tu cuenta '+ ${application.website.name}"></h3>
+                <ul class="log_list">
+                    <li><span id="LabErr"></span></li>
+                    <li>
+                        <input name="username" type="email" id="txtUName" 
+                               class="s_input icon_name" 
+                               placeholder="Introduzca su correo electrónico"/>
+                    </li>
+                    <li>
+                        <input name="password" type="password" id="txtPassword" 
+                               class="s_input icon_key"
+                               placeholder="Introduzca una contraseña: 6-20 letras/números"/>
+                    </li>
+                    <li class="log_code cf">
+                        <input name="code" type="text" id="txtEmailCode" 
+                               class="s_input icon_code" 
+                               placeholder="Introduzca el código de verificación"/>
+                        <button type="button" id="sendEmailCodeBtn" class="btn_phone">
+                            Enviar código
+                        </button>
+                    </li>
+                    <li>
+                        <input type="button" name="btnRegister" value="Registrar" 
+                               id="btnRegister" class="btn_red"/>
+                    </li>
+                </ul>
+            </div>
+        </form>
+        <div class="user_r">
+            <p class="tit">Ya tiens cuenta？</p>
+            <a href="/user/login.html" class="btn_ora_white">Login</a>
+            <div class="fast_login" style="display:none;">
+                <div class="fast_tit">
+                    <p class="lines"></p>
+                    <span class="title">Otos métodos de login(WIP)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div th:replace="common/footer :: footer">
+</div>
+<div th:replace="common/js :: js"></div>
+<script language="javascript" type="text/javascript">
+    // 页面加载时检查登录状态
+    $(document).ready(function() {
+        checkLoginStatus();
+        
+        // 设置全局请求头
+        var token = $.cookie('Authorization');
+        if (token) {
+            $.ajaxSetup({
+                headers: {
+                    'Authorization': token
+                }
+            });
+        }
+    });
+
+    // 登录成功时的统一处理函数
+    function handleLoginSuccess(data) {
+        if (data.data && data.data.token) {
+            // 1. 保存 token，设置7天过期时间
+            $.cookie('Authorization', data.data.token, {
+                path: '/',
+                expires: 7,
+                secure: window.location.protocol === 'https:',
+                sameSite: 'Lax',
+                domain: window.location.hostname
+            });
+            
+            // 2. 保存用户信息
+            if (data.data.userDetails) {
+                localStorage.setItem('userInfo', JSON.stringify(data.data.userDetails));
+            }
+            
+            // 3. 设置登录状态
+            localStorage.setItem('isLoggedIn', 'true');
+            
+            // 4. 设置全局请求头
+            $.ajaxSetup({
+                headers: {
+                    'Authorization': data.data.token
+                }
+            });
+            
+            return true;
+        }
+        return false;
+    }
+
+    function validateForm() {
+        var password = document.getElementById('txtPassword').value;
+        var Code = document.getElementById('txtEmailCode').value;
+        var username = $("#txtUName").val();
+        // 邮箱非空检查
+        if ($.trim(username) === "") {
+            $("#LabErr").html("¡El correo electrónico no puede estar vacío!");
+            return false;
+        }
+        // 邮箱格式检查
+        if (!/^[\w-]+(\.[\w-]+)*@([\w-]+\.)+[a-zA-Z]{2,7}$/.test(username)) {
+            $("#LabErr").html("¡Formato de correo electrónico incorrecto!");
+            return false;
+        }
+        // 密码验证
+        var passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{6,20}$/;
+        if (!passwordPattern.test(password)) {
+            $("#LabErr").html('La contraseña debe contener letras mayúsculas y minúsculas y números, longitud 6-20');
+            return false;
+        }
+        
+        // 验证码验证
+        if (Code.length !== 6) {
+            $("#LabErr").html('El código de verificación debe tener 6 dígitos');
+            return false;
+        }
+        return true;
+    }
+
+    // 添加验证登录状态的函数
+    function verifyLoginStatus() {
+        return new Promise((resolve, reject) => {
+            $.ajax({
+                url: '/user/checkLoginStatus',
+                type: 'GET',
+                success: function(response) {
+                    console.log('Login status:', response);
+                    resolve(response);
+                },
+                error: function(xhr, status, error) {
+                    console.error('Login status check failed:', error);
+                    reject(error);
+                }
+            });
+        });
+    }
+
+    // 修改发送验证码按钮点击事件
+    $("#sendEmailCodeBtn").click(function(e) {
+        e.preventDefault();
+        
+        var username = $("#txtUName").val();
+        $("#LabErr").html("");
+        
+        // 验证邮箱格式
+        if ($.trim(username) === "") {
+            $("#LabErr").html("¡El correo electrónico no puede estar vacío!");
+            return;
+        }
+        if (!/^[\w-]+(\.[\w-]+)*@([\w-]+\.)+[a-zA-Z]{2,7}$/.test(username)) {
+            $("#LabErr").html("¡Formato de correo electrónico incorrecto!");
+            return;
+        }
+        
+        $.ajax({
+            type: "POST",
+            url: "/user/sendEmailCode?username=" + encodeURIComponent(username),
+            contentType: "application/json",
+            data: JSON.stringify({username: username}),
+            success: function(response) {
+                console.log('Success response:', response);
+                if (response.code === 200) {
+                    var btn = $("#sendEmailCodeBtn");
+                    btn.prop("disabled", true);
+                    var time = 60;
+                    var timer = setInterval(function() {
+                        if (time == 0) {
+                            btn.prop("disabled", false);
+                            btn.text("Enviar código");
+                            clearInterval(timer);
+                        } else {
+                            btn.text(time + "s");
+                            time--;
+                        }
+                    }, 1000);
+                    layer.msg('Código enviado exitosamente', {icon: 1});
+                } else {
+                    $("#LabErr").html(response.msg || "Error al enviar el código");
+                }
+            },
+            error: function(xhr, status, error) {
+                // 打印详细的错误信息
+                console.error('Error details:', {
+                    status: status,
+                    error: error,
+                    responseText: xhr.responseText,
+                    headers: xhr.getAllResponseHeaders()
+                });
+                $("#LabErr").html("Error de conexión");
+            }
+        });
+    });
+
+    // 修改注册按钮点击事件
+    $("#btnRegister").click(function () {
+        if (!validateForm()) {
+            return;
+        }
+        
+        var requestData = {
+            username: $("#txtUName").val(),
+            password: $("#txtPassword").val(),
+            code: $("#txtEmailCode").val()
+        };
+        
+        $.ajax({
+            type: "POST",
+            url: "/user/register",
+            contentType: "application/json",
+            data: JSON.stringify(requestData),
+            success: function(response) {
+                if (response.code === 200) {
+                    // 使用统一的登录成功处理函数
+                    if (handleLoginSuccess(response)) {
+                        // 显示成功消息并跳转
+                        layer.msg('Registro exitoso, redirigiendo...', {
+                            icon: 1,
+                            time: 2000
+                        }, function() {
+                            window.location.href = "/";
+                        });
+                    }
+                } else {
+                    $("#LabErr").html(response.msg || "Error de registro");
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Error details:', {
+                    status: status,
+                    error: error,
+                    responseText: xhr.responseText
+                });
+                $("#LabErr").html("Error de conexión");
+            }
+        });
+    });
+</script>
+</body>
+</html>

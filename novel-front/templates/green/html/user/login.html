@@ -1,0 +1,200 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head th:replace="common/header :: common_head(~{::title},~{::meta},~{::link},~{})">
+    <title th:text="'Login '+${application.website.name}"></title>
+    <meta name="keywords" th:content="'Login,Centro personal,'+${application.website.name}+'Novelas,'+${application.website.name}" />
+    <meta name="description"  th:content="${application.website.name}+'Las novelas se actualizan diariamente novelas por entregas, lista de novelas, proporcionar novelas románticas, novelas urbanas, novelas de fantasía, cruce de novelas, novelas juveniles, presidente mansión novelas, novelas de la red, novelas gratis, novelas completas, novelas de debut, el último capítulo de novelas gratis para leer, el maravilloso en el'+${application.website.name}+'Novelas！'" />
+    <link href="/images/favicon.ico" type="image/x-icon" rel="shortcut icon"/>
+    <link rel="stylesheet" href="/css/user.css" />
+</head>
+<body class="">
+
+<div th:replace="common/top :: top('')">
+</div>
+
+<div class="main box_center cf">
+    <div class="userBox cf">
+        <div class="user_l">
+            <form method="post" action="javascript:void(0);" id="form1" onsubmit="return false;">
+                <h3 th:text="'Iniciar sesión en '+ ${application.website.name}"></h3>
+                <ul class="log_list">
+                    <li><span id="LabErr"></span></li>
+                    <li><input name="txtUName" type="email" id="txtUName" placeholder="Introduzca su correo electrónico" class="s_input icon_name" /></li>
+                    <li><input name="txtPassword" type="password" id="txtPassword" placeholder="Introduzca su contraseña" class="s_input icon_key" /></li>
+                    <li class="autologin cf"><label class="fl"><input id="autoLogin" type="checkbox" style="display:inline-block !important; visibility:visible !important; opacity:1 !important; width:14px !important; height:14px !important; -webkit-appearance:auto !important; appearance:auto !important;" /><em style="display:inline-block !important; visibility:visible !important;">Auto-login</em></label></li>
+                    <li><input type="submit" name="btnLogin" value="Iniciar sesión" id="btnLogin" class="btn_red" /></li>
+                </ul>
+            </form>
+        </div>
+        <div class="user_r">
+            <p class="tit">Sin cuenta todavía？</p>
+            <a href="/user/register.html" class="btn_ora_white">Regitra ya</a>
+            <p class="tit" style="margin-top: 15px;">¿Olvidaste tu contraseña?</p>
+            <a href="/user/reset_password.html" class="btn_ora_white">Recuperar contraseña</a>
+            <div class="fast_login" style="display:none;">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="common/footer :: footer">
+</div>
+
+</body>
+<div th:replace="common/js :: js"></div>
+<script type="text/javascript">
+    // 修复自动登录状态检查
+    if (localStorage.getItem("autoLogin") === "1") {
+        $("#autoLogin").prop("checked", true);
+    } else {
+        $("#autoLogin").prop("checked", false);
+    }
+
+    // 获取URL查询参数
+    function getQueryParam(name) {
+        const urlParams = new URLSearchParams(window.location.search);
+        return urlParams.get(name);
+    }
+
+    // 表单提交处理
+    $("#form1").on("submit", function(e) {
+        e.preventDefault(); // 阻止表单默认提交
+        $("#btnLogin").click(); // 触发登录按钮的点击事件
+        return false;
+    });
+
+    $("#btnLogin").click(function (e) {
+        e.preventDefault(); // 阻止按钮默认行为
+        var username = $("#txtUName").val().trim();
+        var password = $("#txtPassword").val().trim();
+        
+        // 输入验证
+        if (!username) {
+            $("#LabErr").html("¡El correo electrónico no puede estar vacío!");
+            return;
+        }
+        if (!/^[\w-]+(\.[\w-]+)*@([\w-]+\.)+[a-zA-Z]{2,7}$/.test(username)) {
+            $("#LabErr").html("¡Formato de correo electrónico incorrecto!");
+            return;
+        }
+        if (!password) {
+            $("#LabErr").html("¡La contraseña no puede estar vacía!");
+            return;
+        }
+        
+        // 获取自动登录选项
+        var autoLogin = $("#autoLogin").prop("checked");
+        
+        // 保存自动登录设置到localStorage
+        localStorage.setItem("autoLogin", autoLogin ? "1" : "0");
+        
+        // 发送JSON格式请求
+        $.ajax({
+            type: "POST",
+            url: "/user/login",
+            contentType: "application/json",
+            data: JSON.stringify({
+                username: username,
+                password: password,
+                rememberMe: autoLogin
+            }),
+            success: function (data) {
+                if (data.code === 200) {
+                    if (handleLoginSuccess(data)) {
+                        window.location.href = "/";
+                    }
+                } else {
+                    $("#LabErr").html(data.msg || "Error de inicio de sesión");
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error("Error en la solicitud:", xhr);
+                $("#LabErr").html("Error de conexión, intente nuevamente");
+            }
+        });
+    });
+
+    // 添加页面加载时的检查
+    $(document).ready(function() {
+        // 检查登录状态
+        var token = $.cookie('Authorization');
+        var userInfo = localStorage.getItem('userInfo');
+        
+        if (token && userInfo) {
+            // 设置全局请求头
+            $.ajaxSetup({
+                headers: {
+                    'Authorization': token
+                }
+            });
+        }
+    });
+
+    // 登录成功时的处理
+    function handleLoginSuccess(data) {
+        if (data.data && data.data.token) {
+            // 获取自动登录设置
+            var autoLogin = $("#autoLogin").prop("checked");
+            
+            // 1. 保存 token，根据自动登录设置决定是否设置过期时间
+            if (autoLogin) {
+                // 如果选择了自动登录，设置7天过期时间
+                $.cookie('Authorization', data.data.token, {
+                    path: '/',
+                    expires: 7,
+                    secure: window.location.protocol === 'https:',
+                    sameSite: 'Lax',
+                    domain: window.location.hostname
+                });
+            } else {
+                // 否则设置为会话cookie（浏览器关闭即失效）
+                $.cookie('Authorization', data.data.token, {
+                    path: '/',
+                    secure: window.location.protocol === 'https:',
+                    sameSite: 'Lax',
+                    domain: window.location.hostname
+                });
+            }
+            
+            // 2. 保存用户信息到 localStorage
+            if (data.data.userDetails) {
+                localStorage.setItem('userInfo', JSON.stringify(data.data.userDetails));
+                localStorage.setItem('isLoggedIn', 'true');
+            }
+            
+            // 3. 设置全局请求头
+            $.ajaxSetup({
+                headers: {
+                    'Authorization': data.data.token
+                },
+                xhrFields: {
+                    withCredentials: true
+                }
+            });
+            
+            // 4. 更新用户界面显示
+            if (data.data.userPhoto) {
+                $("#imgLogo").attr("src", data.data.userPhoto);
+            }
+            if (data.data.nickName || data.data.username) {
+                $("#my_name").html(data.data.nickName || data.data.username);
+            }
+            if (data.data.accountBalance != null) {
+                $("#accountBalance").html(data.data.accountBalance);
+            }
+            
+            // 5. 检查是否需要跳转到之前的页面
+            var originUrl = getSearchString("originUrl");
+            if (originUrl && !originUrl.isBlank()) {
+                window.location.href = decodeURIComponent(originUrl);
+            } else {
+                window.location.href = "/";
+            }
+            
+            return true;
+        }
+        return false;
+    }
+
+</script>
+</html>

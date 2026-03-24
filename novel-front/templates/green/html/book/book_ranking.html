@@ -1,0 +1,313 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head th:replace="common/header :: common_head(~{::title},~{::meta},~{::link},~{::style})">
+    <title th:if="${type} == null or ${type} == ''" th:text="${application.website.name} +' - Ranking de visitas'">
+    </title>
+    <title th:if="${type} == '1'" th:text="${application.website.name} +' - Ranking de novelas nuevas'"></title>
+    <title th:if="${type} == '2'" th:text="${application.website.name} +' - Ranking de actualizaciones'"></title>
+    <title th:if="${type} == '3'" th:text="${application.website.name} +' - Ranking de comentarios'"></title>
+
+    <meta name="keywords" th:if="${type} == null or ${type} == ''"
+        content="Ranking de visitas, novelas más visitadas, historias populares" />
+    <meta name="keywords" th:if="${type} == '1'" content="Ranking de novelas nuevas, lanzamientos recientes" />
+    <meta name="keywords" th:if="${type} == '2'" content="Ranking de actualizaciones, novelas actualizadas" />
+    <meta name="keywords" th:if="${type} == '3'" content="Ranking de comentarios, novelas comentadas" />
+    <meta name="description"
+        th:content="'La última lista de novelas populares de la red, incluyendo todo tipo de lista de novelas populares, novelas en la lista son amados por los usuarios de las obras de la novela, maravilloso como en el'+${application.website.name}+'。'" />
+    <link href="/images/favicon.ico" type="image/x-icon" rel="shortcut icon" />
+    <link rel="stylesheet" href="/css/main.css" />
+    <link rel="stylesheet" href="/css/book.css" />
+    <link rel="stylesheet" href="/css/glass-comfortable.css" />
+    <style>
+        /* Comfortable theme overrides */
+        body {
+            background-color: var(--bg-secondary, #f8f6f3);
+        }
+
+        .main {
+            background: var(--bg-primary, #fdfcfa);
+        }
+
+        /* Sidebar styling */
+        .wrap_inner {
+            background: var(--bg-card, #ffffff);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow-sm, 0 2px 8px rgba(0, 0, 0, 0.08));
+            margin-bottom: 20px;
+        }
+
+        .wrap_inner h3 {
+            color: var(--text-primary, #2d2d2d);
+        }
+
+        .rightList2 ul li a {
+            color: var(--text-secondary, #6b6b6b);
+            transition: color 0.3s ease;
+        }
+
+        .rightList2 ul li a:hover,
+        .rightList2 ul li a.on {
+            color: var(--accent-primary, #d4735e);
+        }
+
+        /* Main content area */
+        .wrap_bg {
+            background: var(--bg-card, #ffffff);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow-sm, 0 2px 8px rgba(0, 0, 0, 0.08));
+        }
+
+        .book_tit h3 {
+            color: var(--text-primary, #2d2d2d);
+        }
+
+        /* Table fixes and comfortable theme */
+        .updateTable table {
+            background: var(--bg-card, #ffffff);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm, 0 2px 8px rgba(0, 0, 0, 0.08));
+            table-layout: fixed;
+            width: 100%;
+        }
+
+        .updateTable th,
+        .updateTable td {
+            padding: 12px 8px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            box-sizing: border-box;
+            line-height: 1.5;
+            vertical-align: middle;
+        }
+
+        /* Column widths */
+        .updateTable .rank {
+            width: 60px;
+            text-align: center;
+        }
+
+        .updateTable .style {
+            width: 90px;
+            text-align: center;
+        }
+
+        .updateTable .name {
+            width: 180px;
+        }
+
+        .updateTable .chapter {
+            width: 220px;
+        }
+
+        .updateTable .author {
+            width: 100px;
+            text-align: center;
+        }
+
+        .updateTable .word {
+            width: 80px;
+            text-align: center;
+        }
+
+        /* Link styling */
+        .updateTable .name a,
+        .updateTable .chapter a {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 100%;
+            color: var(--accent-primary, #d4735e);
+            transition: color 0.3s ease;
+        }
+
+        .updateTable .name a:hover,
+        .updateTable .chapter a:hover {
+            color: var(--accent-hover, #c26550);
+        }
+
+        .updateTable .style a {
+            color: var(--text-secondary, #6b6b6b);
+        }
+
+        /* Row styling */
+        .updateTable tr {
+            height: 48px;
+            line-height: 1.5;
+        }
+
+        .updateTable th {
+            background-color: var(--bg-tertiary, #f0ebe6);
+            border-bottom: 2px solid var(--border-medium, #d4cfc9);
+            color: var(--text-primary, #2d2d2d);
+            font-weight: 600;
+        }
+
+        .updateTable tr:nth-child(even) {
+            background-color: var(--bg-hover, #fef9f5);
+        }
+
+        .updateTable tr:hover {
+            background-color: var(--bg-secondary, #f8f6f3);
+        }
+
+        /* Ranking number styling */
+        .updateTable .rank i.num1,
+        .updateTable .rank i.num2,
+        .updateTable .rank i.num3 {
+            background: var(--accent-primary, #d4735e);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-style: normal;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div th:replace="common/top :: top('2')">
+    </div>
+    <div class="main box_center cf mb50">
+        <div class="channelRankingContent cf">
+            <div class="wrap_left fl">
+                <div class="wrap_bg">
+                    <!--榜单详情 start-->
+                    <div class="pad20">
+
+                        <div class="book_tit">
+                            <div class="fl">
+                                <h3 class="font26 mt5 mb5" id="rankName">Ranking de visitas</h3>
+                            </div>
+                            <a class="fr"></a>
+                        </div>
+                        <div class="updateTable rankTable">
+                            <table cellpadding="0" cellspacing="0">
+                                <thead>
+                                    <tr>
+                                        <th class="rank">Posición</th>
+                                        <th class="style">Género</th>
+                                        <th class="name">Título</th>
+                                        <th class="chapter">último Capítulo</th>
+                                        <th class="author">Autor</th>
+                                        <th class="word">Número palabras</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="bookRankList">
+
+
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <!--榜单详情 end-->
+
+                </div>
+            </div>
+
+            <div class="wrap_right fr">
+                <div class="wrap_inner wrap_right_cont mb20">
+                    <div class="title cf noborder">
+                        <h3 class="on">Ranking</h3>
+                    </div>
+                    <div class="rightList2">
+                        <ul id="rankType">
+                            <li><a class="on" href="javascript:listRank(0)">Ranking de visitas</a></li>
+                            <li><a href="javascript:listRank(1)">Ranking de novelas nuevas</a></li>
+                            <li><a href="javascript:listRank(2)">Ranking de actualizaciones</a></li>
+                            <li><a href="javascript:listRank(3)">Ranking de comentarios</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="common/footer :: footer">
+    </div>
+    <div th:replace="common/js :: js"></div>
+
+    <script type="text/javascript">
+        $("#rankType a").click(function () {
+            $("#rankType .on").removeClass("on");
+            $(this).addClass("on");
+        })
+
+        var rankType = getSearchString("type");
+        if (rankType == undefined) {
+            rankType = 0;
+        } else {
+            $("#rankType a").eq(rankType).click();
+        }
+        listRank(rankType);
+
+        function listRank(rankType) {
+            $.ajax({
+                type: "get",
+                url: "/book/listRank",
+                data: { 'type': rankType, 'limit': 30 },
+                dataType: "json",
+                success: function (data) {
+                    if (data.code == 200) {
+                        var bookRankList = data.data;
+                        var bookRankListHtml = "";
+                        for (var i = 0; i < bookRankList.length; i++) {
+                            var book = bookRankList[i];
+                            var classHtml = "";
+                            if (i < 3) {
+                                classHtml = "num" + (i + 1);
+                            }
+                            bookRankListHtml += ("<tr>\n" +
+                                "                                <td class=\"rank\"><i class=\"" + classHtml + "\">" + (i + 1) + "</i></td>\n" +
+                                "                                <td class=\"style\"><a href=\"/book/bookclass.html?c=" + book.catId + "\" >[" + book.catName + "]</a></td>\n" +
+                                "                                <td class=\"name\"><a href=\"/book/" + book.id + ".html\" >" + book.bookName + "</a></td>\n" +
+                                "                                <td class=\"chapter\"><a href=\"/book/" + book.id + ".html\" >" + book.lastIndexName + "</a>\n" +
+                                "                                </td>\n" +
+                                "                                <td class=\"author\"><a href=\"javascript:void(0)\">" + book.authorName + "</a></td>\n" +
+                                "                                <td class=\"word\">" + Math.max(1, Math.floor(book.wordCount / 1000)) + "K</td>\n" +
+                                "                            </tr>");
+                        }
+                        $("#bookRankList").html(bookRankListHtml);
+
+                    } else {
+                        layer.alert(data.msg);
+                    }
+
+                },
+                error: function () {
+                    layer.alert('Error de Internet');
+                }
+            })
+            switch (rankType) {
+                case 0: {
+                    $("#rankName").html("Ranking de visitas");
+                    break;
+                }
+                case 1: {
+                    $("#rankName").html("Ranking de novelas nuevas");
+                    break;
+                }
+                case 2: {
+                    $("#rankName").html("Ranking de actualizaciones");
+                    break;
+                }
+                case 3: {
+                    $("#rankName").html("Ranking de comentarios");
+                    break;
+                }
+
+            }
+
+        }
+    </script>
+
+</body>
+
+</html>

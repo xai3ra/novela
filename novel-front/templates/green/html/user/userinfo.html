@@ -1,0 +1,250 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head th:replace="common/header :: common_head(~{::title},~{},~{::link},~{})">
+    <title th:text="'Centro personal '+${application.website.name}"></title>
+    <link href="/images/favicon.ico" type="image/x-icon" rel="shortcut icon"/>
+    <link rel="stylesheet" href="/css/user.css"/>
+</head>
+<body class="">
+
+<div th:replace="common/top :: top('')">
+</div>
+<div class="main box_center cf">
+    <div class="userBox cf">
+        <div class="my_l">
+
+            <ul class="log_list">
+                <li><a class="link_1 on" href="/user/userinfo.html">Centro personal</a></li>
+                <li><a class="link_4" href="/user/favorites.html">Mi Estantería</a></li>
+                <li><a class="link_6" href="/user/comment.html">Mis comentarios</a></li>
+                <li><a class="link_7 " href="/user/feedback_list.html">Mis feedbacks</a></li>
+                <li><a class="link_8 " href="/user/setup.html">Configuración</a></li>
+            </ul>
+
+        </div>
+        <div class="my_r">
+            <div class="my_info cf">
+                <img id="imgLogo" class="user_big_head" src="/images/man.png"/>
+                <div class="my_info_txt">
+                    <p class="my_name" id="my_name">
+                    </p>
+                    <ul class="my_list">
+                        <li class="my_gold"><i>Saldo：</i><em class="red" id="accountBalance">0</em>Xcoins
+                            <!--<em class="red">+</em><em class="red">0</em>代金券--><a href="/pay/index.html"
+                                                                                     class="btn_link" id="rechargeBtn">Recargar</a></li>
+                        <li class="my_baonian"></li>
+
+                    </ul>
+                </div>
+            </div>
+            <div class="my_bookshelf">
+                <div class="title cf">
+                    <h4 class="fl">
+                        Mi Estanteria</h4>
+                    <a href="/user/favorites.html" class="fr">Favoritos &gt;</a>
+                </div>
+                <div class="updateTable">
+                    <table cellpadding="0" cellspacing="0">
+                        <thead>
+                        <tr>
+                            <th class="style">
+                                Género
+                            </th>
+                            <th class="name">
+                                Título novela
+                            </th>
+                            <th class="chapter">
+                                Último capítulo
+                            </th>
+                            <th class="time">
+                                Fecha actualización
+                            </th>
+                            <th class="goread">
+                                Marcador
+                            </th>
+                        </tr>
+                        </thead>
+                        <tbody id="bookShelfList">
+
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="common/footer :: footer">
+</div>
+<div th:replace="common/js :: js"></div>
+<script type="text/javascript" src="/javascript/user.js"></script>
+<script type="text/javascript">
+    // 检查URL中是否有paySuccess参数
+    $(document).ready(function() {
+        var urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('paySuccess') === 'true') {
+            layer.msg('¡Pago exitoso! Su cuenta ha sido recargada.', {
+                icon: 1,
+                time: 3000
+            });
+            // 移除URL中的paySuccess参数，避免刷新页面时再次显示提示
+            var newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
+            window.history.replaceState({path: newUrl}, '', newUrl);
+        }
+        
+        // 绑定充值按钮点击事件，预加载用户信息
+        $("#rechargeBtn").click(function(e) {
+            // 不阻止默认行为，让链接正常跳转
+            // 但在跳转前预加载用户信息
+            loadAndCacheUserInfo();
+        });
+    });
+    
+    // 加载并缓存用户信息
+    function loadAndCacheUserInfo() {
+        $.ajax({
+            type: "get",
+            url: "/user/userInfo",
+            data: {},
+            dataType: "json",
+            async: true, // 异步请求，不阻塞页面跳转
+            success: function (data) {
+                if (data.code == 200) {
+                    // 将用户信息存入localStorage
+                    var userInfo = {
+                        nickName: data.data.nickName || data.data.username,
+                        accountBalance: data.data.accountBalance,
+                        userPhoto: data.data.userPhoto,
+                        timestamp: new Date().getTime() // 添加时间戳，用于判断缓存是否过期
+                    };
+                    localStorage.setItem('userInfoCache', JSON.stringify(userInfo));
+                }
+            },
+            error: function () {
+                console.error('Failed to preload user info');
+            }
+        });
+    }
+
+    //查询用户信息
+    $.ajax({
+        type: "get",
+        url: "/user/userInfo",
+        data: {},
+        dataType: "json",
+        success: function (data) {
+            if (data.code == 200) {
+                if (data.data.userPhoto) {
+                    $("#imgLogo").attr("src", data.data.userPhoto);
+                }
+                if (data.data.nickName) {
+                    $("#my_name").html(data.data.nickName);
+                } else {
+                    $("#my_name").html(data.data.username);
+                }
+
+                $("#accountBalance").html(data.data.accountBalance);
+                
+                // 更新缓存中的用户信息
+                var userInfo = {
+                    nickName: data.data.nickName || data.data.username,
+                    accountBalance: data.data.accountBalance,
+                    userPhoto: data.data.userPhoto,
+                    timestamp: new Date().getTime()
+                };
+                localStorage.setItem('userInfoCache', JSON.stringify(userInfo));
+
+            } else if (data.code == 1001) {
+                //未Login
+                location.href = '/user/login.html?originUrl=' + encodeURIComponent(location.href);
+
+            } else {
+                layer.alert(data.msg);
+            }
+
+        },
+        error: function () {
+            layer.alert('Error de internet');
+        }
+    })
+    //查询书架列表
+    $.ajax({
+        type: "get",
+        url: "/user/listBookShelfByPage",
+        data: {'limit': 2},
+        dataType: "json",
+        success: function (data) {
+            if (data.code == 200) {
+                var bookShelfList = data.data.list;
+                if (bookShelfList.length > 0) {
+                    var bookShelfListHtml = "";
+                    for (var i = 0; i < bookShelfList.length; i++) {
+                        var book = bookShelfList[i];
+                        bookShelfListHtml += (" <tr class=\"book_list\" vals=\"291\">\n" +
+                            "                            <td class=\"style bookclass\">\n" +
+                            "                                <a href=\"/book/bookclass.html?c=" + book.catId + "\" >[" + book.catName + "]</a>\n" +
+                            "                            </td>\n" +
+                            "                            <td class=\"name\">\n" +
+                            "                                <a href=\"/book/" + book.bookId + ".html\">\n" +
+                            "                                    " + book.bookName + "</a>\n" +
+                            "                            </td>\n" +
+                            "                            <td class=\"chapter\" valsc=\"291|2037554|1\">\n" +
+                            "<a href='/book/" + book.bookId + "/" + book.lastIndexId + ".html'>" + book.lastIndexName + "</a>" +
+                            "                            </td>\n" +
+                            "                            <td class=\"time\">\n" +
+                            "                                " + book.lastIndexUpdateTime + "\n" +
+                            "                            </td>\n" +
+                            "                            <td class=\"goread\">\n" +
+                            "<a href='/book/" + book.bookId + "/" + book.preContentId + ".html'>Continuar</a><br/>" +
+                            "<a href='javascript:void(0);' onclick='removeBook(" + book.bookId + ")' style='color:#ff5722;'>Quitar</a>" +
+                            "                            </td>\n" +
+                            "                        </tr>");
+                    }
+                    $("#bookShelfList").html(bookShelfListHtml);
+                }
+
+            } else {
+                layer.alert(data.msg);
+            }
+
+        },
+        error: function () {
+            layer.alert('Error de internet');
+        }
+    })
+
+    // 删除书架中的书
+    function removeBook(bookId) {
+        layer.confirm('¿Estás seguro de querer eliminar este libro de tu estantería?', {
+            btn: ['Sí','No'],
+            title: 'Confirmación'
+        }, function(index){
+            layer.close(index);
+            
+            $.ajax({
+                type: "DELETE",
+                url: "/user/removeFromBookShelf/" + bookId,
+                dataType: "json",
+                success: function (data) {
+                    if (data.code == 200) {
+                        layer.msg('Libro eliminado correctamente', {icon: 1, time: 1500});
+                        // 刷新页面数据
+                        location.reload();
+                    } else if (data.code == 1001) {
+                        location.href = '/user/login.html?originUrl=' + encodeURIComponent(location.href);
+                    } else {
+                        layer.alert(data.msg || 'Error al eliminar');
+                    }
+                },
+                error: function () {
+                    layer.alert('Error de red');
+                }
+            });
+        });
+    }
+
+</script>
+</body>
+</html>

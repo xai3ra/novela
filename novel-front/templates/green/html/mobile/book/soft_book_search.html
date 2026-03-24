@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <title th:text="${application.seoConfig.page['soft-search.title']}"></title>
+
+    <meta name="keywords" th:content="${application.seoConfig.page['soft-search.keyword']}">
+
+    <meta name="description"
+          th:content="${application.seoConfig.page['soft-search.description']}">
+
+    <div th:include="common/css :: css"></div>
+
+    </div>
+
+    <style type="text/css">
+
+
+        .line-limit-length {
+
+            overflow: hidden;
+
+            text-overflow: ellipsis;
+
+            white-space: nowrap;
+
+        }
+
+        .indexP p a {
+            color: #4c6978;
+        }
+
+        .Readarea {
+            font-size: 18px;
+            line-height: 35px;
+            padding: 10px;
+            color: #263238;
+        }
+
+        div, p {
+            wrap-work: break-word;
+            word-break: break-all;
+            word-wrap: break-word;
+            word-break: normal;
+            -moz-box-sizing: border-box;
+            -webkit-box-sizing: border-box;
+            box-sizing: border-box;
+            -ms-box-sizing: border-box;
+        }
+
+        .indexDiv a {
+            margin-left: 20px;
+        }
+
+        img {
+            width: 147px;
+            height: 197px;
+        }
+    </style>
+</head>
+<body>
+
+
+<input type="hidden" id="limit" th:value="${limit}"/>
+<input type="hidden" id="curr" th:value="${curr}"/>
+<input type="hidden" id="total" th:value="${total}"/>
+<input type="hidden" id="ids" th:value="${ids}"/>
+<input type="hidden" id="keyword" th:value="${keyword}"/>
+<input type="hidden" id="softTag" th:value="${softTag}"/>
+<input type="hidden" id="sortBy" th:value="${sortBy}"/>
+<input type="hidden" id="sort" th:value="${sort}"/>
+<input type="hidden" id="bookStatus" th:value="${bookStatus}"/>
+<input type="hidden" id="softCat" th:value="${softCat}"/>
+
+<ul class="layui-nav" lay-filter="" style="padding:0 20px;text-align: center">
+    <li id="menunew" class="layui-nav-item"><a href="/book/searchSoftBook.html">Últimos</a></li>
+    <li id="menu21" class="layui-nav-item"><a href="/book/searchSoftBook.html?softCat=21">Fantasía</a></li>
+    <li id="menu22" class="layui-nav-item"><a href="/book/searchSoftBook.html?softCat=22">Aventura</a></li>
+    <li id="menu23" class="layui-nav-item"><a href="/book/searchSoftBook.html?softCat=23">Romántico</a></li>
+    <li id="menu24" class="layui-nav-item"><a href="/book/searchSoftBook.html?softCat=24">Historia</a></li>
+    <li id="menu25" class="layui-nav-item"><a href="/book/searchSoftBook.html?softCat=25">Ciencia ficción</a></li>
+    <li id="menu26" class="layui-nav-item"><a href="/book/searchSoftBook.html?softCat=26">Competición</a></li>
+    <li id="menu27" class="layui-nav-item"><a href="/book/searchSoftBook.html?softCat=27">Femenino</a></li>
+    <li id="menucomplete" class="layui-nav-item"><a>Finalizados</a>
+        <dl class="layui-nav-child"> <!-- 二级菜单 -->
+            <dd><a href="/book/searchSoftBook.html?bookStatus=Finalizado">Todos</a></dd>
+            <dd><a href="/book/searchSoftBook.html?bookStatus=Finalizado&softCat=21">Fantasía</a></dd>
+            <dd><a href="/book/searchSoftBook.html?bookStatus=Finalizado&softCat=22">Aventura</a></dd>
+            <dd><a href="/book/searchSoftBook.html?bookStatus=Finalizado&softCat=23">Romántico</a></dd>
+            <dd><a href="/book/searchSoftBook.html?bookStatus=Finalizado&softCat=24">Historia</a></dd>
+            <dd><a href="/book/searchSoftBook.html?bookStatus=Finalizado&softCat=25">Ciencia ficción</a></dd>
+            <dd><a href="/book/searchSoftBook.html?bookStatus=Finalizado&softCat=26">Competición</a></dd>
+            <dd><a href="/book/searchSoftBook.html?bookStatus=Finalizado&softCat=27">Femenino</a></dd>
+        </dl>
+    </li>
+    <li id="menuhot" class="layui-nav-item"><a>Ranking</a>
+        <dl class="layui-nav-child"> <!-- 二级菜单 -->
+            <dd><a href="/book/searchSoftBook.html?sortBy=score">Todos</a></dd>
+            <dd><a href="/book/searchSoftBook.html?sortBy=score&softCat=21">Fantasía</a></dd>
+            <dd><a href="/book/searchSoftBook.html?sortBy=score&softCat=22">Aventura</a></dd>
+            <dd><a href="/book/searchSoftBook.html?sortBy=score&softCat=23">Romántico</a></dd>
+            <dd><a href="/book/searchSoftBook.html?sortBy=score&softCat=24">Historia</a></dd>
+            <dd><a href="/book/searchSoftBook.html?sortBy=score&softCat=25">Ciencia ficción</a></dd>
+            <dd><a href="/book/searchSoftBook.html?sortBy=score&softCat=26">Competición</a></dd>
+            <dd><a href="/book/searchSoftBook.html?sortBy=score&softCat=27">Femenino</a></dd>
+        </dl>
+    </li>
+
+</ul>
+
+
+<div class="layui-container">
+    <div class="layui-row">
+
+        <div class="layui-col-xs10 layui-col-sm10 layui-col-md11 layui-col-lg11" style="padding-top:1%">
+            <input id="title" type="text" name="title" required lay-verify="required" placeholder="Introduzca el título·autor"
+                   autocomplete="off"
+                   class="layui-input" th:value="${keyword}">
+        </div>
+        <div class="layui-col-xs1" style="padding: 1%">
+            <button onclick="searchBooks()" class="layui-btn" lay-submit lay-filter="formDemo">Buscar</button>
+        </div>
+    </div>
+
+</div>
+
+
+<div th:each="book : ${books}" class="layui-row" style="margin-bottom:10px;padding:10px;background: #f2f2f2">
+    <a th:href="'/book/'+ ${book.id} + '.html'">
+        <div class="layui-col-xs6 layui-col-sm3 layui-col-md2 layui-col-lg2" style="text-align: center"
+             th:switch="${application.noLazy}">
+            <img th:case="'1'" align="center"
+                 th:attr="src=${book.picUrl}"/>
+            <img th:case="*" align="center"
+                 th:attr="src=${book.picUrl}"/>
+        </div>
+    </a>
+    <div style="padding: 20px" class="layui-col-xs6 layui-col-sm8 layui-col-md8 layui-col-lg8">
+        <a th:href="'/book/'+ ${book.id} + '.html'">
+            <div class="line-limit-length" style="color: #4c6978;font-weight: bold;font-size: 15px"
+                 th:text="${book.bookName}"></div>
+        </a>
+        <div style="color: #4c6978;float: right;"><i style="color: #4c6978;" th:text="${book.score} + 'valoración'"></i></div>
+        <a th:href="'/book/searchSoftBook.html?keyword='+ ${book.author}">
+            <div style="color: #4c6978;" class="line-limit-length" th:text="'Autor：'+ ${book.author}"></div>
+        </a>
+        <div style="margin-top: 5px;color: #4c6978;" th:text="'Género：'+ ${book.cateName}"></div>
+        <div style="margin-top: 5px;color: #4c6978;" th:text="'Estado：'+ ${book.bookStatus}"></div>
+        <div style="margin-top: 5px;color: #4c6978;">Actualización：<i style="color: #4c6978;" th:text="${#dates.format(book.updateTime, 'yy-MM-dd')}"></i>
+        </div>
+        <div class="layui-collapse" style="margin-top: 5px;">
+            <div class="layui-colla-item">
+                <h2 style="color: #4c6978;" class="layui-colla-title">Intro：</h2>
+                <div style="color: #4c6978;" class="layui-colla-content" th:utext="${book.bookDesc}">
+
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+
+</div>
+
+
+<div id="books" style="text-align: center"></div>
+
+
+<div th:replace="common/soft_footer :: footer">
+</div>
+
+<a name="buttom"></a>
+</body>
+
+<div th:replace="common/js :: js"></div>
+
+<script>
+    // 处理所有bookDesc内容，保留空格
+    (function() {
+        var descElements = document.querySelectorAll('.layui-colla-content');
+        descElements.forEach(function(element) {
+            var text = element.innerHTML;
+            // 替换HTML标签，但保留空格
+            text = text.replace(/<[^>]+>/g, "");
+            // 替换&nbsp;为空格
+            text = text.replace(/&nbsp;/g, " ");
+            
+            // 专门针对西班牙语单词处理，如 "romance de los" 变成 "romandelos"
+            text = text.replace(/([a-z])([a-z])/gi, function(match, p1, p2) {
+                // 检查是否应该添加空格
+                if (match.toLowerCase() === "de" || 
+                    match.toLowerCase() === "la" || 
+                    match.toLowerCase() === "el" || 
+                    match.toLowerCase() === "lo" || 
+                    match.toLowerCase() === "ls" || 
+                    match.toLowerCase() === "ls") {
+                    return p1 + " " + p2;
+                }
+                return match;
+            });
+            
+            // 常见西班牙语单词组合修复
+            text = text.replace(/(\w)(de)(\w)/gi, "$1 de $3");
+            text = text.replace(/(\w)(del)(\w)/gi, "$1 del $3");
+            text = text.replace(/(\w)(los)(\w)/gi, "$1 los $3");
+            text = text.replace(/(\w)(las)(\w)/gi, "$1 las $3");
+            text = text.replace(/(\w)(el)(\w)/gi, "$1 el $3");
+            text = text.replace(/(\w)(la)(\w)/gi, "$1 la $3");
+            
+            element.innerHTML = text;
+        });
+    })();
+    
+    layui.use('laypage', function () {
+        var laypage = layui.laypage;
+
+        //执行一个laypage实例
+        laypage.render({
+            elem: 'books' //注意，这里的 test1 是 ID，不用加 # 号
+            , count: $("#total").val() //数据总数，从服务端得到,
+            , curr: $("#curr").val()
+            , limit: $("#limit").val()
+            , prev: 'Página anterior'  // 西班牙语：上一页
+            , next: 'Página siguiente' // 西班牙语：下一页
+            , first: 'Primera'  // 西班牙语：首页
+            , last: 'Última'   // 西班牙语：末页
+            , jump: function (obj, first) {
+
+
+                //obj包含了当前分página的所有参数，比如：
+                console.log(obj.curr); //得到当前página，以便向服务端请求对应página的数据。
+                console.log(obj.limit); //得到每página显示的条数
+
+
+                //首次不执行
+                if (!first) {
+                    searchByAllCondition(obj.curr, obj.limit);
+                } else {
+
+                }
+            }
+        });
+    });
+
+    function searchByAllCondition(curr, limit, newKeyword) {
+        var toUrl = "/book/searchSoftBook.html?curr=" + curr + "&limit=" + limit;
+        var ids = $("#ids").val();
+        if (ids) {
+            toUrl += ("&historyBookIds=" + ids);
+        }
+        var keyword = $("#keyword").val();
+        if (newKeyword) {
+            toUrl += encodeURI("&keyword=" + newKeyword);
+        } else if (keyword) {
+            toUrl += encodeURI("&keyword=" + keyword);
+        }
+        var bookStatus = $("#bookStatus").val();
+        if (bookStatus) {
+            toUrl += ("&bookStatus=" + bookStatus);
+        }
+        var softCat = $("#softCat").val();
+        if (softCat) {
+            toUrl += ("&softCat=" + softCat);
+        }
+        var softTag = $("#softTag").val();
+        if (softTag) {
+            toUrl += ("&softTag=" + softTag);
+        }
+
+        var sortBy = $("#sortBy").val();
+        if (sortBy) {
+            toUrl += ("&sortBy=" + sortBy);
+        }
+
+        var sort = $("#sort").val();
+        if (sort) {
+            toUrl += ("&sort=" + sort);
+        }
+
+        window.location.href = toUrl;
+    }
+
+    function searchBooks() {
+        var keywords = $("#title").val();
+        $("#keyword").val("");
+        searchByAllCondition(1, 20, keywords);
+    }
+
+</script>
+<script>
+    (function () {
+
+
+        var sortCat = $("#softCat").val();
+        var sortBy = $("#sortBy").val();
+        if (sortBy == 'score') {
+            $("#menuhot").addClass("layui-this");
+        } else if ($("#bookStatus").val()) {
+            $("#menucomplete").addClass("layui-this");
+        } else if (sortCat) {
+            $("#menu" + sortCat).addClass("layui-this");
+        } else {
+            $("#menunew").addClass("layui-this");
+        }
+
+    })();
+
+
+    function toMyCollect() {
+        var token = localStorage.getItem("token");
+        if (token) {
+            window.location.href = "/book/search?token=" + token;
+        } else {
+            window.location.href = "/user/login.html";
+        }
+    }
+</script>
+
+
+</html>

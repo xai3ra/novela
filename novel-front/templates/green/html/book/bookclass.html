@@ -1,0 +1,512 @@
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head th:replace="common/header :: common_head(~{::title},~{::meta},~{::link},~{::style})">
+    <title
+        th:text="${application.website.name}+'_online novel update_romantic novel update_fantasy novel online reading'">
+    </title>
+    <meta name="keywords"
+        th:content="${application.website.name}+',novelas online,novelas gratis,novelas románticas,novelas históricas,novelas de fantasía,novelas de ficción'" />
+    <meta name="description"
+        th:content="${application.website.name}+'Actualización diaria de novelas en progreso, ranking de novelas, ofrece novela romántica, novela urbana, novela de fantasía, novela de viajes en el tiempo, novela juvenil, novela de CEO y millonarios, novela en línea, novela gratuita'" />
+    <link href="/images/favicon.ico" type="image/x-icon" rel="shortcut icon" />
+    <link href="/images/favicon.ico" type="image/x-icon" rel="Bookmark" />
+    <link rel="stylesheet" href="/css/main.css" />
+    <link rel="stylesheet" href="/css/glass-comfortable.css" />
+    <style>
+        /* Comfortable theme overrides */
+        body {
+            background-color: var(--bg-secondary, #f8f6f3);
+        }
+
+        .main {
+            background: var(--bg-primary, #fdfcfa);
+        }
+
+        /* 修复表格列宽对齐问题 */
+        .updateTable table {
+            background: var(--bg-card, #ffffff);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm, 0 2px 8px rgba(0, 0, 0, 0.08));
+            table-layout: fixed;
+            /* 固定表格布局 */
+            width: 100%;
+        }
+
+        .updateTable th,
+        .updateTable td {
+            padding: 12px 8px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            box-sizing: border-box;
+            line-height: 1.5;
+            vertical-align: middle;
+        }
+
+        /* 标准化列宽度 */
+        .updateTable .rank {
+            width: 60px;
+            text-align: center;
+        }
+
+        .updateTable .style {
+            width: 90px;
+            text-align: center;
+        }
+
+        .updateTable .name {
+            width: 180px;
+        }
+
+        .updateTable .chapter {
+            width: 220px;
+        }
+
+        .updateTable .author {
+            width: 100px;
+            text-align: center;
+        }
+
+        .updateTable .word {
+            width: 80px;
+            text-align: center;
+        }
+
+        /* 确保内容不溢出 */
+        .updateTable .name a,
+        .updateTable .chapter a {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 100%;
+            color: var(--accent-primary, #d4735e);
+            transition: color 0.3s ease;
+        }
+
+        .updateTable .name a:hover,
+        .updateTable .chapter a:hover {
+            color: var(--accent-hover, #c26550);
+        }
+
+        /* 统一表格行高 */
+        .updateTable tr {
+            height: 48px;
+            line-height: 1.5;
+        }
+
+        /* 为表格添加边框和背景色，增强可读性 */
+        .updateTable th {
+            background-color: var(--bg-tertiary, #f0ebe6);
+            border-bottom: 2px solid var(--border-medium, #d4cfc9);
+            color: var(--text-primary, #2d2d2d);
+            font-weight: 600;
+        }
+
+        .updateTable tr:nth-child(even) {
+            background-color: var(--bg-hover, #fef9f5);
+        }
+
+        .updateTable tr:hover {
+            background-color: var(--bg-secondary, #f8f6f3);
+        }
+
+        /* Filter section styling */
+        .so_tag {
+            background: var(--bg-card, #ffffff);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-sm, 0 2px 8px rgba(0, 0, 0, 0.08));
+        }
+
+        .so_tag a {
+            color: var(--text-secondary, #6b6b6b);
+            padding: 8px 16px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            display: inline-block;
+            margin: 5px;
+        }
+
+        .so_tag a:hover {
+            background: var(--bg-hover, #fef9f5);
+            color: var(--accent-primary, #d4735e);
+        }
+
+        .so_tag a.on {
+            background: var(--accent-primary, #d4735e);
+            color: var(--text-on-accent, #ffffff);
+        }
+
+        .so_tag .tit {
+            color: var(--text-primary, #2d2d2d);
+            font-weight: 600;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div th:replace="common/top :: top('1')">
+    </div>
+
+    <div class="main box_center cf">
+        <div class="channelWrap classTable cf">
+            <div class="so_tag">
+                <ul class="list">
+                    <li class="so_pd" id="workDirection">
+                        <span class="tit">Tipo de protagonista：</span>
+                        <a filter-value="0" href="javascript:listBookCategory();search(1,20)" class="on">Masculino</a>
+                        <a filter-value="1" href="javascript:listBookCategory();search(1,20)">Femenino</a>
+                    </li>
+                    <li id="idGirl" class="so_class">
+                        <span class="tit">Género：</span>
+                        <span class="so_girl" id="girlCategoryList" style="display: none;">
+                        </span>
+                        <span class="so_boy" id="boyCategoryList">
+                        </span>
+                    </li>
+                    <!-- <li class="so_free">
+                    <span class="tit">Si es premium：</span>
+                    <a href="?b=0&s=0&wb=0&wd=0&up=0&fr=0&so=0&ms=2" class="on">Indiferente</a>
+                    <a href="?b=0&s=0&wb=0&wd=0&up=0&fr=1&so=0&ms=2" class="">Obras gratis</a>
+                    <a href="?b=0&s=0&wb=0&wd=0&up=0&fr=2&so=0&ms=2" class="">Obras premium</a>
+                </li>-->
+                    <li class="so_progress">
+                        <span class="tit">Estado de finalización：</span>
+                        <a href="javascript:search(1,20)" class="on">Indiferente</a>
+                        <a filter-value="0" href="javascript:search(1,20)" class="">En curso</a>
+                        <a filter-value="1" href="javascript:search(1,20)" class="">Finalizado</a>
+                    </li>
+                    <li class="so_words">
+                        <span class="tit">Cantidad de palabras：</span>
+                        <a href="javascript:search(1,20)" class="on">Indiferente</a>
+                        <a filter-value-max="300000" href="javascript:search(1,20)" class="">Menos de 300 mil</a>
+                        <a filter-value-min="300000" filter-value-max="500000" href="javascript:search(1,20)"
+                            class="">300-500 mil</a>
+                        <a filter-value-min="500000" filter-value-max="1000000" href="javascript:search(1,20)"
+                            class="">>500 mil - 1 millón</a>
+                        <a filter-value-min="1000000" href="javascript:search(1,20)" class="">Más de 1 millón</a>
+                    </li>
+                    <li class="so_update">
+                        <span class="tit">Fecha de actualización:</span>
+                        <a href="javascript:search(1,20)" class="on">Indiferente</a>
+                        <a filter-value="3" href="javascript:search(1,20)" class="">Últimos 3 días</a>
+                        <a filter-value="7" href="javascript:search(1,20)" class="">Últimos 7 días</a>
+                        <a filter-value="15" href="javascript:search(1,20)" class="">Últimos 15 días</a>
+                        <a filter-value="30" href="javascript:search(1,20)" class="">Últimos 30 días</a>
+                    </li>
+                    <li class="so_sort">
+                        <span class="tit">Ordenar por:</span>
+                        <a href="javascript:search(1,20)" class="on">Indiferente</a>
+                        <a filter-value="last_index_update_time" href="javascript:search(1,20)" class="">Fecha de
+                            actualización</a>
+                        <a filter-value="word_count" href="javascript:search(1,20)" class="">Cantidad de palabras</a>
+                        <a filter-value="visit_count" href="javascript:search(1,20)" class="">Número de visitas</a>
+                    </li>
+                </ul>
+            </div>
+
+
+        </div>
+
+        <div class="channelWrap channelClassContent cf">
+            <div class="updateTable rankTable">
+                <table cellpadding="0" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th class="rank">Número</th>
+                            <th class="style">Categoría</th>
+                            <th class="name">Título</th>
+                            <th class="chapter">Último capítulo</th>
+                            <th class="author">Autor</th>
+                            <th class="word">Palabras</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookList">
+
+
+                    </tbody>
+                </table>
+
+                <div class="pageBox cf" id="books">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="common/footer :: footer">
+    </div>
+    <div th:replace="common/js :: js"></div>
+    <script src="/javascript/bookclass.js" type="text/javascript"></script>
+
+    <script type="text/javascript">
+
+        var workDirection;
+        var catId = getSearchString('c');
+
+        listBookCategory(catId);
+
+        if (!catId) {
+            search(1, 20);
+        }
+
+        function search(curr, limit) {
+            var searchData = {};
+            searchData.curr = curr;
+            searchData.limit = limit;
+
+            searchData.keyword = $("#searchKey").val();
+            var workDirection = $(".so_pd>.on").attr("filter-value");
+            if (workDirection != undefined) {
+                searchData.workDirection = workDirection;
+            }
+
+            if (workDirection == 1) {
+                var catId = $(".so_girl>.on").attr("filter-value");
+            } else {
+                var catId = $(".so_boy>.on").attr("filter-value");
+            }
+
+            if (catId != undefined) {
+                searchData.catId = catId;
+            }
+
+            var bookStatus = $(".so_progress>.on").attr("filter-value");
+            if (bookStatus != undefined) {
+                searchData.bookStatus = bookStatus;
+            }
+
+            var wordCountMin = $(".so_words>.on").attr("filter-value-min");
+            if (wordCountMin != undefined) {
+                searchData.wordCountMin = wordCountMin;
+            }
+
+            var wordCountMax = $(".so_words>.on").attr("filter-value-max");
+            if (wordCountMax != undefined) {
+                searchData.wordCountMax = wordCountMax;
+            }
+
+            var updatePeriod = $(".so_update>.on").attr("filter-value");
+            if (updatePeriod != undefined) {
+                searchData.updatePeriod = updatePeriod;
+            }
+
+            var sort = $(".so_sort>.on").attr("filter-value");
+            if (sort != undefined) {
+                searchData.sort = sort;
+            }
+
+
+
+
+            $.ajax({
+                type: "get",
+                url: "/book/searchByPage",
+                data: searchData,
+                dataType: "json",
+                success: function (data) {
+                    if (data.code == 200) {
+                        var bookList = data.data.list;
+                        var bookListHtml = "";
+                        for (var i = 0; i < bookList.length; i++) {
+                            var book = bookList[i];
+                            var wordCount = Math.max(1, Math.floor(book.wordCount / 1000));
+                            bookListHtml += (" <tr>\n" +
+                                "                    <td class=\"rank\"><i>" + (i + 1) + "</i></td>\n" +
+                                "                    <td class=\"style\"><a href=\"/book/bookclass.html?c=" + book.catId + "\"  cls=\"13\">[" + book.catName + "]</a></td>\n" +
+                                "                    <td class=\"name\"><a href=\"/book/" + book.id + ".html\" >" + book.bookName + "</a></td>\n" +
+                                "                    <td class=\"chapter\"><a href=\"/book/" + book.id + ".html\" >" + book.lastIndexName + "</a>\n" +
+                                "                    </td>\n" +
+                                "                    <td class=\"author\"><a href=\"javascript:void(0)\">" + book.authorName + "</a></td>\n" +
+                                "                    <td class=\"word\">" + wordCount + "K</td>\n" +
+                                "                </tr>");
+                        }
+                        $("#bookList").html(bookListHtml);
+
+                        layui.use('laypage', function () {
+                            var laypage = layui.laypage;
+
+                            //执行一个laypage实例
+                            laypage.render({
+                                elem: 'books' //注意，这里的 test1 是 ID，不用加 # 号
+                                , count: data.data.total //数据总数，从服务端得到,
+                                , curr: data.data.pageNum
+                                , limit: data.data.pageSize
+                                , prev: 'Anterior'
+                                , next: 'Siguiente'
+                                , first: 'Primera'
+                                , last: 'Última'
+                                , jump: function (obj, first) {
+
+
+                                    //obj包含了当前分页的所有参数，比如：
+                                    console.log(obj.curr); //得到当前页，以便向服务端请求对应页的数据。
+                                    console.log(obj.limit); //得到每页显示的条数
+
+
+                                    //首次不执行
+                                    if (!first) {
+                                        search(obj.curr, obj.limit);
+                                    } else {
+
+                                    }
+                                }
+                            });
+                        });
+                    } else {
+                        layer.alert(data.msg);
+                    }
+
+                },
+                error: function () {
+                    layer.alert('Error de internet');
+                }
+            })
+
+        }
+
+
+        function listBookCategory(c) {
+            $.ajax({
+                type: "get",
+                url: "/book/listBookCategory",
+                data: {},
+                dataType: "json",
+                success: function (data) {
+                    if (data.code == 200) {
+                        var categoryList = data.data;
+                        var boyCategoryListHtml = "";
+                        boyCategoryListHtml += " <a href=\"javascript:search(1,20)\" class=\"on\">Indiferente</a>";
+                        var girlCategoryListHtml = "";
+                        girlCategoryListHtml += " <a href=\"javascript:search(1,20)\" class=\"on\">Indiferente</a>";
+                        for (var i = 0; i < categoryList.length; i++) {
+                            var category = categoryList[i];
+                            if (category.workDirection == 1) {
+                                if (category.id == c) {
+                                    workDirection = 1;
+                                }
+                                girlCategoryListHtml += (" <a filter-value='" + category.id + "' href=\"javascript:search(1,20)\">" + category.name + "</a>");
+                            } else {
+                                if (category.id == c) {
+                                    workDirection = 0;
+                                }
+                                boyCategoryListHtml += (" <a filter-value='" + category.id + "' href=\"javascript:search(1,20)\">" + category.name + "</a>");
+                            }
+                        }
+                        $("#boyCategoryList").html(boyCategoryListHtml);
+                        $("#girlCategoryList").html(girlCategoryListHtml);
+                        $(".so_girl a").click(function () {
+                            var index = $(this).index();
+                            console.log(index);
+                            $(".so_girl>.on").removeClass("on");
+                            $(".so_girl a").eq(index).addClass("on");
+                        })
+                        $(".so_boy a").click(function () {
+                            var index = $(this).index();
+                            console.log(index);
+                            $(".so_boy>.on").removeClass("on");
+                            $(".so_boy>.on").removeClass("on");
+                            $(".so_boy a").eq(index).addClass("on");
+                        })
+                        if (c) {
+                            if (workDirection === 1) {
+                                $(".so_pd a").eq(1).click();
+                                $("#girlCategoryList a[filter-value=" + c + "]").click();
+                            } else {
+                                $("#boyCategoryList a[filter-value=" + c + "]").click();
+                            }
+                            search(1, 20);
+                        }
+
+
+                    } else {
+                        layer.alert(data.msg);
+                    }
+
+                },
+                error: function () {
+                    layer.alert('Error de internet');
+                }
+            })
+
+        }
+    </script>
+    <script language="javascript" type="text/javascript">
+        $(function () {
+            $(".so_pd a").click(function () {
+                var index = $(this).index();
+                console.log(index);
+                $(".so_pd>.on").removeClass("on");
+                if (index == 2) {
+                    $(".so_pd a").eq(1).addClass("on");
+                    $(".so_girl").show();
+                    $(".so_boy").hide();
+                } else {
+                    $(".so_pd a").eq(0).addClass("on");
+                    $(".so_girl").hide();
+                    $(".so_boy").show();
+                }
+            })
+            $(".so_progress a").click(function () {
+                var index = $(this).index();
+                console.log(index);
+                $(".so_progress>.on").removeClass("on");
+                $(".so_progress>.on").removeClass("on");
+                $(".so_progress a").eq(index - 1).addClass("on");
+            })
+            $(".so_words a").click(function () {
+                var index = $(this).index();
+                console.log(index);
+                $(".so_words>.on").removeClass("on");
+                $(".so_words>.on").removeClass("on");
+                $(".so_words a").eq(index - 1).addClass("on");
+            })
+            $(".so_update a").click(function () {
+                var index = $(this).index();
+                console.log(index);
+                $(".so_update>.on").removeClass("on");
+                $(".so_update>.on").removeClass("on");
+                $(".so_update a").eq(index - 1).addClass("on");
+            })
+            $(".so_sort a").click(function () {
+                var index = $(this).index();
+                console.log(index);
+                $(".so_sort>.on").removeClass("on");
+                $(".so_sort>.on").removeClass("on");
+                $(".so_sort a").eq(index - 1).addClass("on");
+            })
+
+
+            $(".style a").each(function () {
+                var bId = $(this).attr("cls");
+                if (bId > 0) {
+                    $(this).html("[" + getBName(bId) + "]");
+                }
+            });
+
+            if (2 == 1) {
+                $(".so_pd>.on").removeClass("on");
+                $(".so_pd a").eq(1).addClass("on");
+                $(".so_girl").hide();
+                $(".so_boy").show();
+            }
+        });
+
+        function getBName(bId) {
+            for (var i = 0; i < bClass.rows.length; i++) {
+                if (bId == bClass.rows[i].BId) {
+                    return bClass.rows[i].Name;
+                }
+            }
+            return "";
+        }
+    </script>
+</body>
+
+</html>

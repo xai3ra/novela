@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <title>Login</title>
+
+    <div th:include="mobile/common/css :: css"></div>
+
+
+</head>
+<body id="read">
+
+<div style="height: 50px;line-height: 50px;text-align: center" class="layui-header header header-doc  layui-bg-cyan">
+
+    <div style="width:10%;float: left;margin-left: 10px">
+        <a href="javascript:history.go(-1)">
+            <i style="font-size: 20px;color: #fff;" class="layui-icon">&#xe65c;</i></a>
+    </div>
+    <b class="layui-icon">Login</b>
+    <div style="width:10%;float: right;margin-right: 10px"><a href="/">
+        <i style="font-size: 20px;color: #fff;" class="layui-icon">&#xe68e;</i>
+    </a>
+    </div>
+</div>
+<form lay-filter="loginForm" id="form1" style="height: 500px;padding-top:30px;padding-right: 20px" class="layui-form"
+      action="javascript:void(0);">
+    <input type="hidden" id="bookIdHidden" name="bookId" th:value="${bookId}"/>
+    <div class="layui-form-item">
+        <label class="layui-form-label">Correo</label>
+        <div class="layui-input-inline">
+            <input name="txtUName" type="text" id="txtUName" placeholder="Introduzca el correo electrónico"
+                   autocomplete="off" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">Contraseña</label>
+        <div class="layui-input-inline">
+            <input name="txtPassword" type="password" id="txtPassword" placeholder="Introduzca la contraseña"
+                   autocomplete="off" class="layui-input">
+        </div>
+
+    </div>
+    <div class="layui-form-item">
+        <div class="layui-input-block">
+            <input id="autoLogin" type="checkbox" lay-skin="primary" title="Auto-login">
+            <a href="/mobile/user/reset_password.html" style="margin-left: 15px; color: #1E9FFF;">¿Olvidaste tu contraseña?</a>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <div class="layui-input-block">
+            <input type="button" value="Login" id="btnLogin" class="layui-btn"/>
+            <a class="layui-btn layui-btn-primary" href="/mobile/user/register.html">Registrar</a>
+        </div>
+    </div>
+</form>
+
+
+<div th:replace="mobile/common/footer :: footer">
+</div>
+</body>
+<div th:replace="mobile/common/js :: js">
+</div>
+<div th:replace="common/js :: js"></div>
+<script type="text/javascript">
+    // 修复自动登录状态检查
+    if (localStorage.getItem("autoLogin") === "1") {
+        $("#autoLogin").prop("checked", true);
+    } else {
+        $("#autoLogin").prop("checked", false);
+    }
+
+    // 获取URL查询参数
+    function getQueryParam(name) {
+        const urlParams = new URLSearchParams(window.location.search);
+        return urlParams.get(name);
+    }
+
+    // 表单提交处理
+    $("#form1").on("submit", function(e) {
+        e.preventDefault(); // 阻止表单默认提交
+        $("#btnLogin").click(); // 触发登录按钮的点击事件
+        return false;
+    });
+
+    $("#btnLogin").click(function (e) {
+        e.preventDefault(); // 阻止按钮默认行为
+        var username = $("#txtUName").val().trim();
+        var password = $("#txtPassword").val().trim();
+        
+        // 输入验证
+        if (!username) {
+            $("#LabErr").html("¡El correo electrónico no puede estar vacío!");
+            return;
+        }
+        if (!/^[\w-]+(\.[\w-]+)*@([\w-]+\.)+[a-zA-Z]{2,7}$/.test(username)) {
+            $("#LabErr").html("¡Formato de correo electrónico incorrecto!");
+            return;
+        }
+        if (!password) {
+            $("#LabErr").html("¡La contraseña no puede estar vacía!");
+            return;
+        }
+        
+        // 发送JSON格式请求
+        $.ajax({
+            type: "POST",
+            url: "/user/login",
+            contentType: "application/json",
+            data: JSON.stringify({
+                username: username,
+                password: password,
+                rememberMe: $("#autoLogin").prop("checked")
+            }),
+            success: function (data) {
+                if (data.code === 200) {
+                    if (handleLoginSuccess(data)) {
+                        window.location.href = "/";
+                    }
+                } else {
+                    $("#LabErr").html(data.msg || "Error de inicio de sesión");
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error("Error en la solicitud:", xhr);
+                $("#LabErr").html("Error de conexión, intente nuevamente");
+            }
+        });
+    });
+
+    // 登录成功时的处理
+    function handleLoginSuccess(data) {
+        if (data.data && data.data.token) {
+            // 检测是否为iOS Safari
+            const isIOSSafari = /iPad|iPhone|iPod/.test(navigator.userAgent) && 
+                              !window.MSStream && 
+                              /Safari/i.test(navigator.userAgent) &&
+                              !/Chrome/i.test(navigator.userAgent);
+            
+            console.log("登录成功 - 设备检测:", {
+                isIOSSafari: isIOSSafari,
+                userAgent: navigator.userAgent
+            });
+            
+            var token = data.data.token;
+            
+            // 1. 保存 token，根据协议类型设置 secure
+            const protocol = window.location.protocol;
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            
+            // 修复Cookie设置，保证iOS Safari下也能正确工作
+            $.cookie('Authorization', token, {
+                path: '/',
+                expires: $("#autoLogin").prop("checked") ? 7 : null,
+                secure: protocol === 'https:',  // 在 HTTPS 连接时设置 Secure 标志
+                sameSite: isMobile ? (protocol === 'https:' ? 'None' : 'Lax') : 'Lax',  // 安全设置SameSite
+                domain: window.location.hostname
+            });
+            
+            // 在iOS Safari中，还使用原生Cookie API设置（双保险）
+            if (isIOSSafari) {
+                document.cookie = "Authorization=" + encodeURIComponent(token) + 
+                    "; path=/; domain=" + window.location.hostname + 
+                    (protocol === 'https:' ? "; secure" : "") + 
+                    (protocol === 'https:' ? "; samesite=None" : "; samesite=Lax") +
+                    ($("#autoLogin").prop("checked") ? "; max-age=604800" : ""); // 7天 = 604800秒
+            }
+            
+            // 2. 保存用户信息
+            if (data.data.userDetails) {
+                localStorage.setItem('userInfo', JSON.stringify(data.data.userDetails));
+                
+                // 同时保存到userInfoCache，确保跨页面一致性
+                var userInfoCache = {
+                    nickName: data.data.nickName || data.data.username,
+                    accountBalance: data.data.userDetails.accountBalance || 0,
+                    userPhoto: data.data.userDetails.userPhoto,
+                    timestamp: new Date().getTime()
+                };
+                localStorage.setItem('userInfoCache', JSON.stringify(userInfoCache));
+            }
+            
+            // 3. 设置登录状态
+            localStorage.setItem('isLoggedIn', 'true');
+            
+            // 4. 设置全局请求头
+            $.ajaxSetup({
+                headers: {
+                    'Authorization': token
+                }
+            });
+            
+            // 5. iOS Safari特殊处理：同时保存到sessionStorage
+            if (isIOSSafari) {
+                sessionStorage.setItem('Authorization', token);
+                sessionStorage.setItem('lastLoginCheck', new Date().getTime());
+                console.log("iOS Safari: 登录成功，token已保存到sessionStorage");
+                
+                // 尝试使用localStorage存储一些额外的访问令牌信息
+                try {
+                    // 用户授权页面列表 - 记录用户成功访问过的页面
+                    var authorizedPages = JSON.parse(localStorage.getItem('authorizedPages') || '[]');
+                    // 添加常用页面到授权列表
+                    ['/mobile/user/favorites.html', '/mobile/pay/index.html', 
+                     '/mobile/user/read_history.html', '/mobile/user/bookshelf.html', 
+                     '/mobile/user/userinfo.html', '/pay/index.html', '/pay/recharge.html'].forEach(function(page) {
+                        if (authorizedPages.indexOf(page) === -1) {
+                            authorizedPages.push(page);
+                        }
+                    });
+                    localStorage.setItem('authorizedPages', JSON.stringify(authorizedPages));
+                } catch (e) {
+                    console.error("保存授权页面失败", e);
+                }
+            }
+            
+            // 6. 设置自动登录状态到localStorage
+            if ($("#autoLogin").prop("checked")) {
+                localStorage.setItem("autoLogin", "1");
+            } else {
+                localStorage.removeItem("autoLogin");
+            }
+            
+            // 7. 在iOS Safari中，使用延迟导航，确保所有状态都保存完成
+            if (isIOSSafari) {
+                var redirectTo = "/";
+                var originUrl = getQueryParam("originUrl");
+                if (originUrl) {
+                    redirectTo = originUrl;
+                } else if (localStorage.getItem('redirectAfterLogin')) {
+                    redirectTo = localStorage.getItem('redirectAfterLogin');
+                    localStorage.removeItem('redirectAfterLogin');
+                }
+                
+                // 添加授权标记参数 - 帮助下一个页面识别登录状态
+                var separator = redirectTo.indexOf('?') !== -1 ? '&' : '?';
+                redirectTo = redirectTo + separator + '_t=' + new Date().getTime() + '&_auth=1';
+                
+                console.log("准备跳转到:", redirectTo);
+                
+                // 延迟500ms，确保所有状态都保存完成
+                setTimeout(function() {
+                    window.location.href = redirectTo;
+                }, 500);
+                
+                return true; // 返回true，阻止默认的跳转
+            }
+            
+            return true;
+        }
+        return false;
+    }
+</script>
+
+
+</html>

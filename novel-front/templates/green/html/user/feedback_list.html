@@ -1,0 +1,178 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head th:replace="common/header :: common_head(~{::title},~{},~{::link},~{})">
+    <title th:text="'Mis feedbacks '+${application.website.name}"></title>
+    <link href="/images/favicon.ico" type="image/x-icon" rel="shortcut icon"/>
+    <link rel="stylesheet" href="/css/user.css"/>
+    <style>
+        .li_3 {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f8f8f8;
+            border-radius: 5px;
+            color: #666;
+        }
+        .admin_reply {
+            color: #51c98e;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .reply_time {
+            color: #999;
+            font-size: 12px;
+            margin-right: 10px;
+        }
+        .comment_list {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .li_3, .li_4 {
+            margin-top: 8px;
+            padding-left: 20px;
+            background-color: #f9f9f9;
+            padding: 8px 15px;
+            border-radius: 4px;
+        }
+        .admin_reply {
+            margin-right: 8px;
+        }
+        .reply_time {
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body class="">
+
+<div th:replace="common/top :: top('')">
+</div>
+<div class="main box_center cf">
+    <div class="userBox cf">
+        <div class="my_l">
+
+            <ul class="log_list">
+                <li><a class="link_1 " href="/user/userinfo.html">Centro personal</a></li>
+                <li><a class="link_4" href="/user/favorites.html">Mi Estantería</a></li>
+                <li><a class="link_6" href="/user/comment.html">Mis comentarios</a></li>
+                <li><a class="link_7 on" href="/user/feedback_list.html">Mis feedbacks</a></li>
+                <li><a class="link_8 " href="/user/setup.html">Configuración</a></li>
+            </ul>
+
+        </div>
+        <div class="my_r">
+            <div class="my_bookshelf">
+                <div class="title cf">
+                    <h2 class="fl">Mis feedbacks</h2>
+                    <div class="fr"><a href="/user/feedback.html" class="btn_red">Escribir feedback</a></div>
+                </div>
+
+                <dl class="feedback_list cf">
+                    <dd id="feedbackList">
+
+
+                    </dd>
+                </dl>
+                <div class="cf">
+                    <div class="help_bar fl hidden">
+                        <a href=""><span class="txt">FAQ(18)</span></a>
+                    </div>
+                    <div class="pageBox cf" id="feedbackPage">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="common/footer :: footer">
+</div>
+<div th:replace="common/js :: js"></div>
+<script language="javascript" type="text/javascript">
+    search(1, 5);
+
+    function search(curr, limit) {
+
+        $.ajax({
+            type: "get",
+            url: "/user/listUserFeedBackByPage",
+            data: {'curr': curr, 'limit': limit},
+            dataType: "json",
+            success: function (data) {
+                // 添加调试代码，输出完整的API响应内容
+                console.log("API返回数据:", data);
+                if (data.code == 200) {
+                    var feedbackList = data.data.list;
+                    console.log("反馈列表:", feedbackList);
+                    if (feedbackList.length > 0) {
+                        // 输出第一条反馈的详细信息
+                        console.log("第一条反馈详情:", feedbackList[0]);
+                        console.log("是否包含回复内容:", !!feedbackList[0].replyContent);
+                        console.log("是否包含回复时间:", !!feedbackList[0].replyTime);
+                        
+                        var feedbackListHtml = "";
+                        for (var i = 0; i < feedbackList.length; i++) {
+                            var feedback = feedbackList[i];
+                            console.log("处理第" + (i+1) + "条反馈:", feedback);
+                            console.log("回复内容检查:", feedback.replyContent);
+                            feedbackListHtml += (" <div class=\"comment_list clear\" ><ul>\n" +
+                                "                                <li class=\"li_1\"><span class=\"user_name fl\"></span><span class=\"time fl\">" + feedback.createTime + "</span></li>\n" +
+                                "                                <li class=\"li_2\">" + feedback.content + "</li>\n" +
+                                (feedback.replyContent ? 
+                                "                                <li class=\"li_3\"><span class=\"admin_reply\" style=\"color:#51c98e;font-weight:bold;\">Respuesta Novela:</span>" + feedback.replyContent + "</li>\n" +
+                                "                                <li class=\"li_4\"><span class=\"reply_time\" style=\"color:#999;font-size:12px;\">Fecha:</span>" + feedback.replyTime + "</li>\n" : "") +
+                                "                            </ul></div>");
+                        }
+                        $("#feedbackList").html(feedbackListHtml);
+
+                        layui.use('laypage', function () {
+                            var laypage = layui.laypage;
+
+                            //执行一个laypage实例
+                            laypage.render({
+                                elem: 'feedbackPage' //注意，这里的 test1 是 ID，不用加 # 号
+                                , count: data.data.total //数据总数，从服务端得到,
+                                , curr: data.data.pageNum
+                                , limit: data.data.pageSize
+                                , prev: 'Anterior'
+                                , next: 'Siguiente'
+                                , first: 'Primera'
+                                , last: 'Última'
+                                , jump: function (obj, first) {
+
+
+                                    //obj包含了当前分页的所有参数，比如：
+                                    console.log(obj.curr); //得到当前页，以便向服务端请求对应页的数据。
+                                    console.log(obj.limit); //得到每页显示的条数
+
+
+                                    //首次不执行
+                                    if (!first) {
+                                        search(obj.curr, obj.limit);
+                                    } else {
+
+                                    }
+                                }
+                            });
+                        });
+
+                    }
+
+
+                } else if (data.code == 1001) {
+                    //未Login
+                    location.href = '/user/login.html?originUrl=' + encodeURIComponent(location.href);
+
+                } else {
+                    layer.alert(data.msg);
+                }
+
+            },
+            error: function () {
+                layer.alert('Error de internet');
+            }
+        })
+
+    }
+</script>
+</body>
+</html>

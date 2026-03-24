@@ -1,0 +1,14 @@
+<div th:fragment="footer" class="footer">
+    <div class="box_center cf">
+        <div class="copyright">
+            <ul>
+                <li class="menu"><!--<a href="/?to=mobile">Mobil</a><i class="line">|</i>--><a href="/">Inicio</a><i
+                        class="line">|</i><a href="/user/feedback.html">Comentarios</a><i class="line">|</i><a
+                        href="/author/index.html">Rincón del escritor</a><!--<i class="line">|</i><a
+                        href="/mobile/fiction_house.apk">APP</a>--></li>
+                <li th:text="'Copyright (C) '+${application.website.domain}+' All rights reserved&nbsp;&nbsp;'+${application.website.name}+' todos los derechos reservados'"></li>
+
+            </ul>
+        </div>
+    </div>
+</div>

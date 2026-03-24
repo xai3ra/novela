@@ -1,0 +1,298 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head th:replace="common/header :: common_head(~{::title},~{},~{::link},~{::meta})">
+    <title th:text="'Recarga '+${application.website.name}"></title>
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.paypal.com https://*.paypal.com https://*.paypalobjects.com;">
+    <link href="/images/favicon.ico" type="image/x-icon" rel="shortcut icon"/>
+    <link rel="stylesheet" href="/css/base.css"/>
+    <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body class="">
+<!-- 检查用户是否登录，未登录直接跳转到登录页面 -->
+<script type="text/javascript">
+(function() {
+    // 检查用户是否已登录
+    var isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+    var userInfo = localStorage.getItem('userInfo');
+    
+    if (!isLoggedIn || !userInfo) {
+        // 用户未登录，直接跳转到登录页面，保留当前URL作为返回地址
+        window.location.href = '/user/login.html?originUrl=' + encodeURIComponent(window.location.href);
+    }
+})();
+</script>
+
+<div th:replace="common/top :: top('')">
+</div>
+
+<form action="/pay/payPal" method="post" id="payform" name="payform">
+    <div class="main box_center cf">
+
+        <div class="channelWrap channelPay cf">
+
+            <div class="payBox cf">
+                <div class="payHead cf">
+                    <div class="fl">
+                        Cuenta: <span class="user_name" id="my_name"></span> Saldo: <em class="red" id="accountBalance"><i class="loading-spinner"></i></em> X Coins
+                    </div>
+                </div>
+                <div class="payCon">
+                    <h5>Método de pago</h5>
+                    <!-- 替换原有的支付方式选择为PayPal按钮 -->
+                    <div id="paypal-button-container"></div>
+                    <p id="result-message"></p>
+                    
+                    <h5>Importe de recarga</h5>
+                    <ul class="pay_way cf" id="ulCurrency">
+                        <!-- 欧元选项 -->
+                        <li vals="10" data-currency="EUR"><strong>10€</strong><span class="pay_mn">1000 X Coins</span></li>
+                        <li vals="20" data-currency="EUR"><strong>20€</strong><span class="pay_mn">2000 X Coins</span></li>
+                        <li vals="50" data-currency="EUR"><strong>50€</strong><span class="pay_mn">5250 X Coins</span></li>
+                        <li vals="100" data-currency="EUR"><strong>100€</strong><span class="pay_mn">11000 X Coins</span></li>
+                    </ul>
+                    
+                    <ul class="pay_Checkout" id="ulCheckout">
+                        <li>Tipo de cambio: 
+                            <span id="exchangeRate">1€ = 100 X Coins</span>
+                        </li>
+                        <li>Total: <em class="red" id="showTotal">10€</em> Recibirás <em class="red" id="showRemark">1000 X Coins</em></li>
+                    </ul>
+                </div>
+                <div class="payFoot">
+                    <strong class="tip_tit">Aviso importante</strong>
+                    <ul class="tip_list">
+                        <li>1. Los X Coins solo son válidos en esta plataforma</li>
+                        <li>2. Métodos aceptados: PayPal, Tarjetas Visa/Mastercard</li>
+                        <li>3. Bonificación: 50€ (+5%), 100€ (+10%)</li>
+                        <li>4. Problemas con el pago? <a href="/user/feedback.html" target="_blank" class="unlink black9">Contactar</a></li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <input type="hidden" id="pValue" name="payAmount" value="10"/>
+    <input type="hidden" id="currencyType" name="currency" value="EUR"/>
+</form>
+
+
+<div th:replace="common/footer :: footer">
+</div>
+<div th:replace="common/js :: js"></div>
+
+<!-- 添加PayPal JS SDK -->
+<script
+    src="https://www.paypal.com/sdk/js?client-id=AYvZUPbq3y00NotSRgl1AzBY5EY_p2h1S7Rbcm_uqzfitjU0lhhqENqvDhLXtSTG5phlgQjKDLlOzZS6&currency=EUR&components=buttons"
+    data-sdk-integration-source="button-factory"
+></script>
+<script src="/javascript/pay.js" type="text/javascript"></script>
+
+<!-- 添加初始化脚本 -->
+<script>
+$(document).ready(function() {
+    // 检查URL中是否有error参数
+    var urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('error') === 'payment_failed') {
+        layer.msg('¡Error en el pago! El pago no se ha podido completar. Por favor, inténtelo de nuevo o contacte con soporte.', {
+            icon: 2,
+            time: 5000
+        });
+        // 移除URL中的error参数，避免刷新页面时再次显示提示
+        var newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
+        window.history.replaceState({path: newUrl}, '', newUrl);
+    } else if (urlParams.get('error') === 'payment_cancelled') {
+        layer.msg('Pago cancelado. Puede intentarlo de nuevo cuando lo desee.', {
+            icon: 0,
+            time: 3000
+        });
+        // 移除URL中的error参数，避免刷新页面时再次显示提示
+        var newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
+        window.history.replaceState({path: newUrl}, '', newUrl);
+    }
+    
+    // 默认选中第一个充值选项
+    $("#ulCurrency li:first").addClass("on");
+    
+    // 初始化PayPal按钮（默认10欧元）
+    initPayPalButton(10, "EUR", UserPay.calculateCoins(10));
+    
+    // 绑定充值金额点击事件
+    $("#ulCurrency li").click(function() {
+        // 移除其他选项的选中状态
+        $("#ulCurrency li").removeClass("on");
+        // 添加当前选项的选中状态
+        $(this).addClass("on");
+        
+        // 获取选中的金额和货币
+        var amount = parseInt($(this).attr("vals"));
+        var currency = $(this).data("currency");
+        
+        // 更新表单隐藏字段
+        $("#pValue").val(amount);
+        $("#currencyType").val(currency);
+        
+        // 更新显示的金额和获得的X Coins
+        var coinsAmount = UserPay.calculateCoins(amount);
+        $("#showTotal").text(amount + "€");
+        $("#showRemark").text(coinsAmount + " X Coins");
+        
+        // 重新初始化PayPal按钮
+        initPayPalButton(amount, currency, coinsAmount);
+    });
+    
+    // 先尝试从缓存中加载用户信息
+    loadUserInfoFromCache();
+    
+    // 然后异步获取最新的用户信息
+    loadUserInfoFromServer();
+});
+
+// 从缓存中加载用户信息
+function loadUserInfoFromCache() {
+    try {
+        var cachedInfo = localStorage.getItem('userInfoCache');
+        if (cachedInfo) {
+            var userInfo = JSON.parse(cachedInfo);
+            
+            // 检查缓存是否过期（10分钟）
+            var now = new Date().getTime();
+            var cacheTime = userInfo.timestamp || 0;
+            
+            if (now - cacheTime < 10 * 60 * 1000) { // 10分钟内的缓存有效
+                // 显示缓存的用户信息
+                $("#my_name").text(userInfo.nickName || "");
+                $("#accountBalance").text(userInfo.accountBalance || "0");
+                return true;
+            }
+        }
+    } catch (e) {
+        console.error("Error loading cached user info:", e);
+    }
+    
+    // 如果没有缓存或缓存已过期，显示加载中状态
+    $("#accountBalance").html('<i class="loading-spinner"></i>');
+    return false;
+}
+
+// 从服务器获取最新的用户信息
+function loadUserInfoFromServer() {
+    $.ajax({
+        type: "GET",
+        url: "/user/userInfo",
+        dataType: "json",
+        success: function(data) {
+            if (data.code == 200) {
+                // 更新显示
+                $("#my_name").text(data.data.nickName || data.data.username);
+                $("#accountBalance").text(data.data.accountBalance);
+                
+                // 更新缓存
+                var userInfo = {
+                    nickName: data.data.nickName || data.data.username,
+                    accountBalance: data.data.accountBalance,
+                    userPhoto: data.data.userPhoto,
+                    timestamp: new Date().getTime()
+                };
+                localStorage.setItem('userInfoCache', JSON.stringify(userInfo));
+            } else if (data.code == 1001) {
+                // 未登录，跳转到登录页
+                window.location.href = '/user/login.html?originUrl=' + encodeURIComponent(window.location.href);
+            }
+        },
+        error: function() {
+            // 如果请求失败但有缓存数据，保持缓存数据显示
+            // 如果没有缓存数据，显示错误信息
+            if ($("#accountBalance").html() === '<i class="loading-spinner"></i>') {
+                $("#accountBalance").text("Error");
+            }
+        }
+    });
+}
+
+// 显示结果消息
+function resultMessage(message) {
+    document.getElementById("result-message").innerHTML = message;
+}
+</script>
+
+<style>
+    .card-form {
+        margin: 20px 0;
+        padding: 15px;
+        background: #f9f9f9;
+        border-radius: 5px;
+    }
+    .form-group {
+        margin-bottom: 15px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+    }
+    .form-group input {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+    .form-row {
+        display: flex;
+        gap: 15px;
+    }
+    .form-group.half {
+        width: 50%;
+    }
+    .expiry-inputs {
+        display: flex;
+        align-items: center;
+    }
+    .expiry-inputs input {
+        width: 40%;
+    }
+    .expiry-inputs span {
+        margin: 0 5px;
+    }
+    .btn-pay {
+        background: #4CAF50;
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+        margin-top: 10px;
+    }
+    .btn-pay:hover {
+        background: #45a049;
+    }
+    .pay_way li {
+        cursor: pointer;
+    }
+    .pay_way li.on {
+        border-color: #ff5722;
+    }
+    /* PayPal按钮容器样式 */
+    #paypal-button-container {
+        width: 100%;
+        max-width: 750px;
+        margin: 15px 0;
+    }
+    /* 加载动画样式 */
+    .loading-spinner {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid rgba(0, 0, 0, 0.1);
+        border-left-color: #09f;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+</style>
+
+</body>
+</html>

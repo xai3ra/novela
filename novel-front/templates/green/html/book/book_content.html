@@ -1,0 +1,710 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.w3.org/1999/xhtml">
+<head th:replace="common/header :: common_head(~{::title},~{::meta},~{::link},~{::script})">
+    <title th:utext="${book.bookName}+'_'+${bookIndex.indexName}+'_'+${application.website.name}"></title>
+    <meta name="keywords"
+          th:content="${book.bookName}+'lanzamiento_oficial,'+${book.bookName}+'novela,'+${book.bookName}+'últimos_capítulos,'+${book.bookName}+'descarga_txt,'+${book.bookName}+'sin_ventanas,'+${book.bookName}+'comunidad,'+${book.bookName}+'edición_completa'"/>
+    <meta name="description"
+          th:content="${book.bookName}+','+${book.bookName}+'lectura_de_novela,'+${application.website.name}+'proporciona'+${book.bookName}+'capítulos_actualizados_y_descarga_txt,'+${book.bookName}+'últimos_capítulos_actualizados,'+${application.website.name}+'。'"/>
+    <link rel="stylesheet" href="/css/read.css"/>
+    <link href="/css/book.css" rel="stylesheet"/>
+    <link href="/layui/css/layui.css" rel="stylesheet"/>
+    <script src="/javascript/jquery-1.8.0.min.js" type="text/javascript"></script>
+    <script src="/layui/layui.all.js" type="text/javascript"></script>
+    <script type="text/javascript">
+    /*!
+     * jQuery Cookie Plugin v1.4.1
+     * https://github.com/carhartl/jquery-cookie
+     */
+    (function (factory) {
+        if (typeof define === 'function' && define.amd) {
+            define(['jquery'], factory);
+        } else if (typeof exports === 'object') {
+            factory(require('jquery'));
+        } else {
+            factory(jQuery);
+        }
+    }(function ($) {
+        var pluses = /\+/g;
+        function encode(s) {
+            return config.raw ? s : encodeURIComponent(s);
+        }
+        function decode(s) {
+            return config.raw ? s : decodeURIComponent(s);
+        }
+        function stringifyCookieValue(value) {
+            return encode(config.json ? JSON.stringify(value) : String(value));
+        }
+        function parseCookieValue(s) {
+            if (s.indexOf('"') === 0) {
+                s = s.slice(1, -1).replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+            }
+            try {
+                s = decodeURIComponent(s.replace(pluses, ' '));
+                return config.json ? JSON.parse(s) : s;
+            } catch(e) {}
+        }
+        function read(s, converter) {
+            var value = config.raw ? s : parseCookieValue(s);
+            return $.isFunction(converter) ? converter(value) : value;
+        }
+        var config = $.cookie = function (key, value, options) {
+            if (arguments.length > 1 && !$.isFunction(value)) {
+                options = $.extend({}, config.defaults, options);
+                if (typeof options.expires === 'number') {
+                    var days = options.expires, t = options.expires = new Date();
+                    t.setTime(+t + days * 864e+5);
+                }
+                return (document.cookie = [
+                    encode(key), '=', stringifyCookieValue(value),
+                    options.expires ? '; expires=' + options.expires.toUTCString() : '',
+                    options.path    ? '; path=' + options.path : '',
+                    options.domain  ? '; domain=' + options.domain : '',
+                    options.secure  ? '; secure' : ''
+                ].join(''));
+            }
+            var result = key ? undefined : {};
+            var cookies = document.cookie ? document.cookie.split('; ') : [];
+            for (var i = 0, l = cookies.length; i < l; i++) {
+                var parts = cookies[i].split('=');
+                var name = decode(parts.shift());
+                var cookie = parts.join('=');
+                if (key && key === name) {
+                    result = read(cookie, value);
+                    break;
+                }
+                if (!key && (cookie = read(cookie)) !== undefined) {
+                    result[name] = cookie;
+                }
+            }
+            return result;
+        };
+        config.defaults = {};
+        $.removeCookie = function (key, options) {
+            if ($.cookie(key) === undefined) {
+                return false;
+            }
+            $.cookie(key, '', $.extend({}, options, { expires: -1 }));
+            return !$.cookie(key);
+        };
+    }));
+    </script>
+    <script src="/javascript/common.js" type="text/javascript"></script>
+    <script src="/javascript/bookdetail.js" type="text/javascript"></script>
+    <style type="text/css">
+        .screen_toolbar {
+            position: fixed;
+            width: 100%;
+            left: 0px;
+            bottom: 0px;
+            text-align: center;
+            z-index: 100;
+        }
+        
+        /* 统一菜单样式 */
+        .read_menu li {
+            width: 60px;
+            height: 60px;  /* 统一高度为60px */
+            position: relative;
+            margin-bottom: 1px; /* 统一边距 */
+            z-index: 20;
+        }
+        
+        .read_menu li a {
+            width: 60px;
+            height: 60px;  /* 统一高度为60px */
+            border-radius: 2px;
+            display: block;
+            text-align: center;
+            position: relative;
+            z-index: 20;
+            background-color: rgba(255, 255, 255, .4) !important;
+        }
+        
+        /* 侧边菜单图标统一样式 */
+        .read_menu li a.ico_comment,
+        .read_menu li a.ico_setup,
+        .read_menu li a.ico_shelfed,
+        .read_menu li a.ico_catalog,
+        .read_menu li a.ico_page,
+        .read_menu li a.ico_add {
+            background-image: url('/static/images/icon_readpage.png');
+            background-repeat: no-repeat;
+            background-position: center 8px !important;
+        }
+        
+        /* Añadir按钮特殊位置 */
+        .read_menu li a.ico_add {
+            background-position-x: -182px !important;
+            background-position-y: 8px !important;
+        }
+        
+        /* 已添加按钮样式 */
+        .read_menu li a.ico_shelfed {
+            background-position-x: -182px !important; /* 使用不同的图标位置 */
+            background-position-y: 8px !important;
+        }
+        
+        /* 确保li_shelfed初始隐藏 */
+        .li_shelfed {
+            display: none;
+        }
+        
+        /* 统一菜单b标签样式 */
+        .read_menu li a b {
+            padding-top: 32px;
+            display: block;
+            font-size: 13px;
+            font-weight: 400;
+            color: #666;
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            width: 100%;
+        }
+        
+        /* 字体设置面板样式 */
+        .font-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .setupList li.setFont {
+            margin-bottom: 8px;
+        }
+        
+        .setupList li a {
+            margin: 0 4px 6px 0;
+        }
+        
+        /* 主题颜色选项样式 */
+        .readTheme {
+            padding: 10px 0 !important;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .readTheme em.tit {
+            margin-right: 10px;
+            min-width: 120px;
+        }
+        
+        .readTheme .color-options {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .readTheme a {
+            display: inline-block !important;
+            width: 30px !important;
+            height: 30px !important;
+            margin-right: 15px !important;
+            border-radius: 50% !important;
+            border: 1px solid #ddd !important;
+            vertical-align: middle !important;
+            position: relative;
+        }
+        
+        /* 当前选中的主题样式 */
+        .readTheme a.current {
+            border: 2px solid #66CDAA !important;
+        }
+        
+        /* 适应西班牙语字体名称长度 */
+        .readPopup {
+            width: 450px;
+            margin-left: -225px;
+        }
+        
+        .setBtn a {
+            min-width: 80px;
+            padding: 0 10px;
+            margin-right: 5px;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+        }
+        
+        /* 视觉隐藏类，保持屏幕阅读器可访问性 */
+        .visuallyhidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            padding: 0;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
+    </style>
+</head>
+<body class="read_style_2" oncontextmenu="return false" onselectstart="return false"
+      ondragstart="return false" onbeforecopy="return false" oncopy="document.selection.empty()"
+      onselect="document.selection.empty()">
+
+<!-- Elementos ocultos -->
+<input type="hidden" id="bookId" th:value="${book.id}"/>
+<input type="hidden" id="bookName" th:value="${book.bookName}"/>
+<input type="hidden" id="preIndexName" th:value="${bookIndex.indexName}"/>
+<input type="hidden" id="preContentId" th:value="${bookIndex.id}"/>
+<input type="hidden" id="preIndexId" th:value="${preBookIndexId}"/>
+<input type="hidden" id="nextIndexId" th:value="${nextBookIndexId}"/>
+<input type="hidden" id="logo" th:value="${application.website.logo}"/>
+<input type="hidden" id="logoDark" th:value="${application.website.logoDark}"/>
+
+<!-- Barra superior -->
+<div th:replace="common/top :: top('10')"></div>
+
+<!-- Contenido principal -->
+<div id="showDetail">
+    <div class="readBody cf">
+        <div class="readMain cf">
+            <!-- Menú lateral -->
+            <div class="read_menu">
+                <div class="menu_left">
+                    <ul>
+                        <li><a class="ico_catalog" th:href="'/book/indexList-'+${book.id}+'.html'" title="Índice"><b>Índice</b></a></li>
+                        <li><a class="ico_page" th:href="'/book/'+${book.id}+'.html'" title="Portada"><b>Portada</b></a></li>
+                        <li class="li_shelf" id="cFavs"><a class="ico_add" href="javascript:void(0);" title="Añadir a estantería"
+                                                           onclick="javascript:BookDetail.AddFavorites();"><b>Añadir</b></a></li>
+                        <li class="li_shelfed" style="display: none;"><a class="ico_shelfed" href="javascript:void(0);"
+                                                                         onclick="javascript:BookDetail.RemoveFromShelf();" title="Quitar de estantería"><b>Quitar</b></a></li>
+                        <li><a class="ico_comment" th:href="'/book/comment-'+${book.id}+'.html'" title="Comentarios"><b>Coment</b></a></li>
+                        <li><a class="ico_setup" href="javascript:void(0);" title="Configuración"><b>Config</b></a></li>
+                    </ul>
+                </div>
+                <div class="menu_right">
+                    <ul>
+                        <li><a class="ico_pagePrev"
+                               th:href="'javascript:enterPreIndexPage(\''+${book.id}+'\',\''+${preBookIndexId}+'\');'"
+                               title="Capítulo anterior"><i>Anterior</i></a></li>
+                        <li><a class="ico_pageNext"
+                               th:href="'javascript:enterNextIndexPage(\''+${book.id}+'\',\''+${nextBookIndexId}+'\');'"
+                               title="Siguiente capítulo"><i>Siguiente</i></a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Contenido de lectura -->
+            <div class="readWrap">
+                <div class="bookNav">
+                    <a href="/">Inicio </a>&gt; 
+                    <a th:href="'/book/bookclass.html?c='+${book.catId}" th:text="${book.catName}"></a>&gt; 
+                    <a th:href="'/book/'+${book.id}+'.html'" th:utext="${book.bookName}"></a>
+                </div>
+                
+                <div id="readcontent">
+                    <div class="textbox cf">
+                        <div class="book_title">
+                            <h1 th:utext="${bookIndex.indexName}"></h1>
+                            <div class="textinfo">
+                                Categoría: <a th:href="'/book/bookclass.html?c='+${book.catId}" th:text="${book.catName}"></a>
+                                Autor: <a th:href="'javascript:searchByK(\''+${book.authorName}+'\')'"
+                                      th:utext="${book.authorName}"></a>
+                                <span th:text="'Palabras: '+${bookIndex.wordCount}"></span>
+                                <span th:text="'Actualizado: '+${#dates.format(bookIndex.updateTime, 'yy/MM/dd HH:mm:ss')}"></span>
+                            </div>
+                        </div>
+
+                        <!-- Contenido VIP -->
+                        <div class="txtwrap" th:if="${needBuy}">
+                            <div id="showReading" class="readBox">
+                                <div class="pc_bar" style="display: none;">
+                                    <a href="javascript:void(0);" class="icon_pc" onclick="javascript:uFans.startSupportRead();">
+                                        <span><i class="icon_yb"></i><em>Apoyar</em></span>
+                                    </a>
+                                </div>
+                            </div>
+                            <div id="showBooking" class="orderBox">
+                                <h3>Este capítulo es VIP, requiere suscripción para continuar leyendo</h3>
+                                <form method="post" id="Form1">
+                                    <ul class="order_list">
+                                        <li>Precio: <span class="red" th:text="${bookIndex.bookPrice}+' X Coins (1€ = 100 X Coins)'"></span></li>
+                                        <li id="panelPay" class="btns"><a class="btn_red" href="javascript:buyBookIndex()">Comprar</a></li>
+                                    </ul>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Contenido normal -->
+                        <div class="txtwrap" th:if="${!needBuy}">
+                            <div id="showReading" class="readBox" th:utext="${bookContent.content}"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navegación inferior -->
+                <div class="nextPageBox">
+                    <a class="prev" th:href="'javascript:enterPreIndexPage(\''+${book.id}+'\',\''+${preBookIndexId}+'\');'">Anterior</a>
+                    <a class="dir" th:href="'/book/indexList-'+${book.id}+'.html'">Índice</a> 
+                    <a class="next" th:href="'javascript:enterNextIndexPage(\''+${book.id}+'\',\''+${nextBookIndexId}+'\');'">Siguiente</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popups -->
+    <div class="readPopup setupBox" style="display: none;">
+        <a class="closePopup" href="javascript:void(0);" onclick="javascript:$('.maskBox,.setupBox').hide();"></a>
+        <div class="popupTit">
+            <h3>Configuración de lectura</h3>
+        </div>
+        <div class="setupList">
+            <ul>
+                <li class="readTheme">
+                    <em class="tit">Tema de lectura:</em>
+                    <div class="color-options">
+                        <a id="setup_color_white" class="white" href="javascript:void(0);" title="Blanco" onclick="javascript:BookDetail.SetBackUpColor(1);"></a>
+                        <a id="setup_color_green" class="green current" href="javascript:void(0);" title="Verde" onclick="javascript:BookDetail.SetBackUpColor(2);"></a>
+                        <a id="setup_color_pink" class="pink" href="javascript:void(0);" title="Rosa" onclick="javascript:BookDetail.SetBackUpColor(3);"></a>
+                        <a id="setup_color_yellow" class="yellow" href="javascript:void(0);" title="Amarillo" onclick="javascript:BookDetail.SetBackUpColor(4);"></a>
+                        <a id="setup_color_gray" class="gray" href="javascript:void(0);" title="Gris" onclick="javascript:BookDetail.SetBackUpColor(5);"></a>
+                        <a id="setup_color_night" class="night" href="javascript:void(0);" title="Nocturno" onclick="javascript:BookDetail.SetBackUpColor(6);"></a>
+                    </div>
+                </li>
+                <li class="setFont setBtn">
+                    <em class="tit">Fuente del texto:</em> 
+                    <div class="font-options">
+                        <a id="setup_font_georgia" class="setGeorgia current" href="javascript:void(0);" onclick="javascript:BookDetail.SetReadFontFamily(1);">Georgia</a>
+                        <a id="setup_font_arial" class="setArial" href="javascript:void(0);" onclick="javascript:BookDetail.SetReadFontFamily(0);">Arial</a> 
+                        <a id="setup_font_verdana" class="setVerdana" href="javascript:void(0);" onclick="javascript:BookDetail.SetReadFontFamily(2);">Verdana</a>
+                    </div>
+                </li>
+                <li class="fontSize setBtn">
+                    <em class="tit">Tamaño de fuente:</em> 
+                    <a class="small" href="javascript:void(0);" onclick="javascript:BookDetail.SetReadFont(-2);">A-</a>
+                    <span class="current_font" id="cFonts">16</span>
+                    <a class="big" href="javascript:void(0);" onclick="javascript:BookDetail.SetReadFont(2);">A+</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script type="text/javascript">
+    // 工具函数：设置和获取本地存储
+    const Storage = {
+        get: function(key, defaultValue) {
+            const value = localStorage.getItem(key);
+            return value !== null ? value : defaultValue;
+        },
+        set: function(key, value) {
+            localStorage.setItem(key, value);
+        }
+    };
+    
+    // 页面功能封装
+    const ReaderUI = {
+        // 强力确保样式正确
+        applyStyles: function() {
+            // 只设置文字样式，不再设置背景图标样式
+            $(".read_menu li a b").css({
+                "padding-top": "32px",
+                "display": "block",
+                "font-size": "13px",
+                "font-weight": "400", 
+                "color": "#666",
+                "position": "relative",
+                "z-index": "2",
+                "text-align": "center",
+                "width": "100%"
+            });
+        },
+        
+        // 初始化主题色彩
+        initTheme: function() {
+            const colorNum = Storage.get("colorNum", 2);
+            document.body.className = 'read_style_' + colorNum;
+            Storage.set("colorNum", colorNum);
+        },
+        
+        // 初始化字体大小
+        initFontSize: function() {
+            const fontsize = Storage.get("fonts", 16);
+            $("#cFonts").html(fontsize);
+            $(".readBox").css("font-size", fontsize + "px");
+            Storage.set("fonts", fontsize);
+        },
+        
+        // 初始化字体
+        initFontFamily: function() {
+            const fontNum = Storage.get("fontNum", 1);
+            if (typeof BookDetail !== 'undefined' && typeof BookDetail.SetReadFontFamilyClear === 'function') {
+                BookDetail.SetReadFontFamilyClear(fontNum);
+            } else {
+                $(".readBox").css("font-family", "Georgia, serif");
+            }
+            Storage.set("fontNum", fontNum);
+        },
+        
+        // 创建遮罩层
+        ensureMaskExists: function() {
+            if ($(".maskBox").length === 0) {
+                $("body").append('<div class="maskBox" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:99;"></div>');
+            }
+        },
+        
+        // 绑定所有事件
+        bindEvents: function() {
+            // 设置按钮点击事件
+            $(document).off('click', '.ico_setup').on('click', '.ico_setup', function() {
+                $(".maskBox, .setupBox").show();
+                setTimeout(ReaderUI.applyStyles, 100);
+            });
+            
+            // 遮罩层和关闭按钮
+            $(document).off('click', '.maskBox, .closePopup')
+                      .on('click', '.maskBox, .closePopup', function() {
+                $(".maskBox, .setupBox").hide();
+            });
+        },
+        
+        // 初始化所有功能
+        init: function() {
+            this.applyStyles();
+            this.initTheme();
+            this.initFontSize();
+            this.initFontFamily();
+            this.ensureMaskExists();
+            this.bindEvents();
+            
+            // 初始检查书籍是否在书架中
+            if (typeof BookDetail !== 'undefined') {
+                BookDetail.CheckInShelf();
+                
+                // 拦截CheckInShelf函数
+                if (typeof BookDetail.CheckInShelf === 'function') {
+                    const originalFn = BookDetail.CheckInShelf;
+                    BookDetail.CheckInShelf = function() {
+                        const result = originalFn.apply(this, arguments);
+                        setTimeout(ReaderUI.applyStyles, 50);
+                        return result;
+                    };
+                }
+            }
+        }
+    };
+
+    // 页面加载完成后初始化
+    $(document).ready(function() {
+        ReaderUI.init();
+    });
+
+    // 购买章节功能
+    function buyBookIndex() {
+        try {
+            $.ajax({
+                type: "POST",
+                url: "/user/buyBookIndex",
+                data: {
+                    'bookId': $("#bookId").val(), 
+                    "bookName": $("#bookName").val(),
+                    "bookIndexId": $("#preContentId").val(), 
+                    "bookIndexName": $("#preIndexName").val()
+                },
+                success: function (data) {
+                    if (data.code == 1001) {
+                        location.href = '/user/login.html?originUrl=' + encodeURIComponent(location.href);
+                    }
+                },
+                error: function () {
+                    if (typeof layer !== 'undefined') {
+                        layer.alert('Error de red');
+                    } else {
+                        alert('Error de red');
+                    }
+                }
+            });
+        } catch(e) {
+            console.error("Comprar capítulo fallido:", e);
+        }
+    }
+</script>
+
+<!-- 添加全局错误处理 -->
+<script type="text/javascript">
+    // 全局错误捕获
+    window.onerror = function(message, source, lineno, colno, error) {
+        console.error("Error global: ", message, source, lineno, colno);
+        // 避免中断页面功能
+        return true;
+    };
+    
+    // Layer库兼容层
+    if (typeof layer === 'undefined') {
+        window.layer = {
+            alert: function(msg) { alert(msg); },
+            msg: function(msg) { console.log(msg); },
+            open: function() { console.log('Layer error'); }
+        };
+    }
+    
+    // 定义章节导航函数
+    function enterPreIndexPage(bookId, bookIndexId) {
+        // 如果用户已登录，添加阅读历史记录
+        if (isLogin && bookIndexId != 0) {
+            $.ajax({
+                type: "POST",
+                url: "/user/addReadHistory",
+                data: {
+                    "bookId": bookId,
+                    "preContentId": bookIndexId
+                },
+                dataType: "json",
+                success: function (data) {
+                    console.log("添加阅读历史成功");
+                },
+                error: function (xhr) {
+                    // 增加重试机制处理死锁异常
+                    if (xhr.responseJSON && xhr.responseJSON.message && xhr.responseJSON.message.indexOf("Deadlock") > -1) {
+                        console.log("检测到死锁错误，准备重试...");
+                        setTimeout(function() {
+                            // 重试请求
+                            $.ajax({
+                                type: "POST",
+                                url: "/user/addReadHistory",
+                                data: {
+                                    "bookId": bookId,
+                                    "preContentId": bookIndexId
+                                },
+                                dataType: "json",
+                                success: function (data) {
+                                    console.log("重试成功");
+                                },
+                                error: function (xhr) {
+                                    console.log("重试失败: " + (xhr.responseJSON ? xhr.responseJSON.message : "未知错误"));
+                                }
+                            });
+                        }, 500); // 延迟500毫秒后重试
+                    }
+                }
+            });
+        }
+        
+        if (bookIndexId != 0) {
+            window.location.href = '/book/' + bookId + '/' + bookIndexId + ".html";
+        } else {
+            window.location.href = '/book/indexList-' + bookId + '.html';
+        }
+    }
+
+    function enterNextIndexPage(bookId, bookIndexId) {
+        // 如果用户已登录，添加阅读历史记录
+        if (isLogin && bookIndexId != 0) {
+            $.ajax({
+                type: "POST",
+                url: "/user/addReadHistory",
+                data: {
+                    "bookId": bookId,
+                    "preContentId": bookIndexId
+                },
+                dataType: "json",
+                success: function (data) {
+                    console.log("添加阅读历史成功");
+                },
+                error: function (xhr) {
+                    // 增加重试机制处理死锁异常
+                    if (xhr.responseJSON && xhr.responseJSON.message && xhr.responseJSON.message.indexOf("Deadlock") > -1) {
+                        console.log("检测到死锁错误，准备重试...");
+                        setTimeout(function() {
+                            // 重试请求
+                            $.ajax({
+                                type: "POST",
+                                url: "/user/addReadHistory",
+                                data: {
+                                    "bookId": bookId,
+                                    "preContentId": bookIndexId
+                                },
+                                dataType: "json",
+                                success: function (data) {
+                                    console.log("重试成功");
+                                },
+                                error: function (xhr) {
+                                    console.log("重试失败: " + (xhr.responseJSON ? xhr.responseJSON.message : "未知错误"));
+                                }
+                            });
+                        }, 500); // 延迟500毫秒后重试
+                    }
+                }
+            });
+        }
+        
+        if (bookIndexId != 0) {
+            window.location.href = '/book/' + bookId + '/' + bookIndexId + ".html";
+        } else {
+            window.location.href = '/book/indexList-' + bookId + '.html';
+        }
+    }
+    
+    // 页面加载时自动记录当前阅读位置
+    $(document).ready(function() {
+        // 获取当前章节ID
+        var bookId = $("#bookId").val();
+        var currentIndexId = $("#preContentId").val() || 
+                           $("input[name='preContentId']").val();
+        
+        // 定义记录阅读历史的函数
+        function recordReadHistory() {
+            if (typeof isLogin !== 'undefined' && isLogin && bookId && currentIndexId) {
+                console.log("准备记录阅读历史: 用户已登录, bookId=" + bookId + ", preContentId=" + currentIndexId);
+                $.ajax({
+                    type: "POST",
+                    url: "/user/addReadHistory",
+                    data: {
+                        "bookId": bookId,
+                        "preContentId": currentIndexId
+                    },
+                    dataType: "json",
+                    success: function (data) {
+                        console.log("页面加载时添加阅读历史成功", data);
+                    },
+                    error: function (xhr) {
+                        // 增加重试机制处理死锁异常
+                        if (xhr.responseJSON && xhr.responseJSON.message && xhr.responseJSON.message.indexOf("Deadlock") > -1) {
+                            console.log("检测到死锁错误，准备重试...");
+                            setTimeout(function() {
+                                // 重试请求
+                                $.ajax({
+                                    type: "POST",
+                                    url: "/user/addReadHistory",
+                                    data: {
+                                        "bookId": bookId,
+                                        "preContentId": currentIndexId
+                                    },
+                                    dataType: "json",
+                                    success: function (data) {
+                                        console.log("重试成功");
+                                    },
+                                    error: function (xhr) {
+                                        console.log("重试失败: " + (xhr.responseJSON ? xhr.responseJSON.message : "未知错误"));
+                                    }
+                                });
+                            }, 500); // 延迟500毫秒后重试
+                        }
+                    }
+                });
+            } else {
+                console.log("未满足记录阅读历史条件: isLogin=" + isLogin + ", bookId=" + bookId + ", currentIndexId=" + currentIndexId);
+            }
+        }
+        
+        // 尝试立即记录一次
+        recordReadHistory();
+        
+        // 监听登录状态更新事件
+        $(document).on('loginStatusUpdated', function(event, loginStatus) {
+            console.log("登录状态已更新:", loginStatus);
+            if (loginStatus) {
+                // 登录状态为true时，尝试记录阅读历史
+                recordReadHistory();
+            }
+        });
+    });
+</script>
+</body>
+</html>

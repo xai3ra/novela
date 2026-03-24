@@ -1,0 +1,99 @@
+<script th:fragment="js" src="/mobile/js/jquery-1.9.1.js"></script>
+<script th:fragment="js" src="/mobile/layui/layui.all.js"></script>
+<script th:fragment="js" src="/mobile/js/common.js?v2"></script>
+
+<!-- 添加返回按钮处理器脚本 -->
+<script th:fragment="js">
+    // 统一处理返回按钮，解决iOS状态丢失问题
+    $(document).ready(function() {
+        // 找到所有返回按钮
+        var backButtons = document.querySelectorAll('a[href="javascript:history.go(-1)"], a[href="javascript:history.back()"]');
+        
+        // 添加点击事件监听器
+        backButtons.forEach(function(button) {
+            button.addEventListener('click', function(e) {
+                e.preventDefault(); // 阻止默认行为
+                
+                // iOS Safari特殊处理
+                var isIOSSafari = /iPad|iPhone|iPod/.test(navigator.userAgent) && 
+                                !window.MSStream && 
+                                /Safari/i.test(navigator.userAgent) &&
+                                !/Chrome/i.test(navigator.userAgent);
+                
+                // 保存当前状态到sessionStorage
+                if(isIOSSafari) {
+                    console.log("iOS Safari：保存导航状态");
+                    
+                    // 保存认证令牌
+                    var token = $.cookie('Authorization');
+                    if(token) {
+                        sessionStorage.setItem('Authorization', token);
+                        sessionStorage.setItem('lastNavBackTime', new Date().getTime());
+                        sessionStorage.setItem('backFromPage', window.location.pathname);
+                    }
+                    
+                    // 检查userInfoCache并确保其在localStorage中
+                    var userInfoCache = localStorage.getItem('userInfoCache');
+                    if(userInfoCache) {
+                        // 更新时间戳
+                        try {
+                            var userInfo = JSON.parse(userInfoCache);
+                            userInfo.timestamp = new Date().getTime();
+                            localStorage.setItem('userInfoCache', JSON.stringify(userInfo));
+                        } catch(e) {
+                            console.error("更新用户缓存时间戳失败", e);
+                        }
+                    }
+                }
+                
+                // 使用setTimeout确保状态保存完成后再导航
+                setTimeout(function() {
+                    history.go(-1);
+                }, 50);
+            });
+        });
+        
+        // 检查是否是从其他页面返回的
+        if(isIOSSafari) {
+            var lastNavBackTime = sessionStorage.getItem('lastNavBackTime');
+            var backFromPage = sessionStorage.getItem('backFromPage');
+            
+            if(lastNavBackTime && backFromPage) {
+                var currentTime = new Date().getTime();
+                // 检查是否是10秒内的返回操作
+                if(currentTime - parseInt(lastNavBackTime) < 10000) {
+                    console.log("检测到从页面返回: " + backFromPage);
+                    
+                    // 恢复token
+                    var sessionToken = sessionStorage.getItem('Authorization');
+                    if(sessionToken) {
+                        $.cookie('Authorization', sessionToken, { 
+                            path: '/',
+                            domain: window.location.hostname,
+                            secure: window.location.protocol === 'https:'
+                        });
+                        
+                        // 设置全局请求头
+                        $.ajaxSetup({
+                            headers: {
+                                'Authorization': sessionToken
+                            }
+                        });
+                        
+                        console.log("已恢复认证状态");
+                    }
+                    
+                    // 清除导航状态，避免重复处理
+                    sessionStorage.removeItem('lastNavBackTime');
+                    sessionStorage.removeItem('backFromPage');
+                }
+            }
+        }
+    });
+    
+    // 检测是否为iOS Safari
+    var isIOSSafari = /iPad|iPhone|iPod/.test(navigator.userAgent) && 
+                     !window.MSStream && 
+                     /Safari/i.test(navigator.userAgent) &&
+                     !/Chrome/i.test(navigator.userAgent);
+</script>

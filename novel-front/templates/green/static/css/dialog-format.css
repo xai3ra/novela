@@ -1,0 +1,24 @@
+/**
+ * 西班牙语对话格式样式简化版
+ */
+
+/* 基本段落样式 */
+p {
+  margin-bottom: 0.5em !important; /* 减小段落间距 */
+  line-height: 1.5 !important;
+}
+
+/* 确保破折号不会与后续文字分离 */
+p:first-letter {
+  margin-right: -0.05em;
+}
+
+/* 处理单独的破折号行 */
+p.empty-dash {
+  display: none !important; /* 隐藏单独的破折号行 */
+}
+
+/* 修复对话段落的缩进问题 */
+p[data-dialogue="true"] {
+  text-indent: 0 !important;
+} 

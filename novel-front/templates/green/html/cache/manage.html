@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="common/header :: common_head(~{::title},~{::meta},~{::link},~{})">
+    <title>缓存管理 - Novela</title>
+    <meta name="keywords" content="缓存管理,Novela"/>
+    <meta name="description" content="Novela缓存管理页面"/>
+    <link rel="stylesheet" href="/css/book.css"/>
+</head>
+<body>
+
+<div th:replace="common/top :: top('0')">
+</div>
+
+<div class="main box_center cf">
+    <div class="userBox cf">
+        <div class="my_l">
+            <ul class="log_list">
+                <li><a class="link_1 on" href="javascript:void(0)">首页缓存管理</a></li>
+            </ul>
+        </div>
+        <div class="my_r">
+            <div class="my_bookshelf">
+                <h3>首页缓存管理<i class="r"></i></h3>
+                <div class="book_list">
+                    <div class="manage-section">
+                        <h4>首页书籍设置缓存</h4>
+                        <p>当前问题：首页无法显示任何书籍，可能是因为书籍数量太少，系统无法正确初始化首页设置。</p>
+                        <p>解决方案：我们修改了代码，降低了首页初始化所需的书籍数量门槛，现在即使只有少量书籍也可以正常显示。</p>
+                        <p>操作指南：点击下方按钮刷新首页书籍设置缓存，将应用新的初始化逻辑。</p>
+                        
+                        <div class="action-buttons">
+                            <div class="action-item">
+                                <div class="action-title">刷新首页书籍设置缓存</div>
+                                <div class="action-description">删除旧缓存并重新初始化首页书籍设置</div>
+                                <div class="action-input">
+                                    <label for="cachePassword">缓存管理密码：</label>
+                                    <input type="password" id="cachePassword" placeholder="输入缓存管理密码"/>
+                                </div>
+                                <button class="layui-btn" id="refreshIndexBookSettings">刷新首页书籍设置</button>
+                            </div>
+                        </div>
+                        
+                        <div id="resultMessage" style="margin-top: 20px; padding: 10px; border-radius: 4px; display: none;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="common/footer :: footer">
+</div>
+
+<div th:replace="common/js :: js"></div>
+<script>
+    $(function(){
+        // 刷新首页书籍设置缓存按钮点击事件
+        $("#refreshIndexBookSettings").click(function(){
+            var password = $("#cachePassword").val();
+            if(!password){
+                layer.alert('请输入缓存管理密码');
+                return;
+            }
+            
+            // 显示加载中
+            var loadingIndex = layer.load(2, {shade: [0.3, '#fff']});
+            
+            // 发送请求
+            $.ajax({
+                type: "get",
+                url: "/cache/refresh/" + password + "/1",
+                dataType: "json",
+                success: function(data){
+                    layer.close(loadingIndex);
+                    if(data.code == 200){
+                        // 成功
+                        $("#resultMessage").html('缓存刷新成功！首页书籍设置已重新初始化。请访问 <a href="/" target="_blank">首页</a> 查看效果。').css("background-color", "#d4edda").css("color", "#155724").show();
+                        
+                        // 清空密码输入框
+                        $("#cachePassword").val("");
+                    }else{
+                        // 失败
+                        $("#resultMessage").html('缓存刷新失败：' + data.msg).css("background-color", "#f8d7da").css("color", "#721c24").show();
+                    }
+                },
+                error: function(){
+                    layer.close(loadingIndex);
+                    $("#resultMessage").html('网络错误，请稍后重试').css("background-color", "#f8d7da").css("color", "#721c24").show();
+                }
+            });
+        });
+    });
+</script>
+
+<style>
+    .manage-section {
+        padding: 20px;
+        background: #f9f9f9;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+    
+    .manage-section h4 {
+        margin-top: 0;
+        margin-bottom: 15px;
+        font-size: 18px;
+        color: #333;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 10px;
+    }
+    
+    .manage-section p {
+        margin-bottom: 10px;
+        line-height: 1.6;
+    }
+    
+    .action-buttons {
+        margin-top: 20px;
+    }
+    
+    .action-item {
+        background: #fff;
+        padding: 15px;
+        border-radius: 4px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        margin-bottom: 15px;
+    }
+    
+    .action-title {
+        font-weight: bold;
+        margin-bottom: 5px;
+        color: #2d8cf0;
+    }
+    
+    .action-description {
+        color: #666;
+        margin-bottom: 15px;
+        font-size: 14px;
+    }
+    
+    .action-input {
+        margin-bottom: 15px;
+    }
+    
+    .action-input label {
+        display: block;
+        margin-bottom: 5px;
+        color: #333;
+    }
+    
+    .action-input input {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        box-sizing: border-box;
+    }
+    
+    .layui-btn {
+        display: inline-block;
+        height: 38px;
+        line-height: 38px;
+        padding: 0 18px;
+        background-color: #2d8cf0;
+        color: #fff;
+        white-space: nowrap;
+        text-align: center;
+        font-size: 14px;
+        border: none;
+        border-radius: 2px;
+        cursor: pointer;
+        outline: 0;
+    }
+    
+    .layui-btn:hover {
+        opacity: 0.8;
+    }
+</style>
+</body>
+</html> 

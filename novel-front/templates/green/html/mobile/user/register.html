@@ -1,0 +1,297 @@
+<!DOCTYPE html> 
+<html lang="en">
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <title>Registrar</title>
+
+    <div th:include="mobile/common/css :: css"></div>
+</head>
+<body id="read">
+
+<div style="height: 50px;line-height: 50px;text-align: center" class="layui-header header header-doc  layui-bg-cyan">
+
+    <div style="width:10%;float: left;margin-left: 10px">
+        <a href="javascript:history.go(-1)">
+            <i style="font-size: 20px;color: #fff;" class="layui-icon">&#xe65c;</i></a>
+    </div>
+    <b class="layui-icon">Registrar</b>
+    <div style="width:10%;float: right;margin-right: 10px"><a href="/">
+        <i style="font-size: 20px;color: #fff;" class="layui-icon">&#xe68e;</i>
+    </a>
+    </div>
+</div>
+<form lay-filter="loginForm" id="form1" style="height: 500px;padding-top:30px;padding-right: 20px" class="layui-form"
+      action="">
+    <input type="hidden" id="bookIdHidden" name="bookId" th:value="${bookId}"/>
+
+    <div class="layui-form-item">
+        <label class="layui-form-label">Correo</label>
+        <div class="layui-input-inline">
+            <input type="email" id="txtUName" placeholder="Correo electrónico" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">Contraseña</label>
+        <div class="layui-input-inline">
+            <input type="password" id="txtPassword" placeholder="Contraseña: 6-20 letras/números" class="layui-input">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label">Código</label>
+        <div class="layui-input-inline">
+            <input type="text" id="txtEmailCode" placeholder="Código de verificación" class="layui-input code">
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <div class="layui-input-block">
+            <button type="button" id="sendEmailCodeBtn" class="layui-btn" 
+                    style="background-color: #FF9800; margin-right: 10px;">Enviar código</button>
+            <button type="button" id="btnRegister" class="layui-btn">Registrar</button>
+        </div>
+    </div>
+</form>
+
+<div th:replace="mobile/common/footer :: footer">
+</div>
+</body>
+<div th:replace="mobile/common/js :: js">
+</div>
+<script type="text/javascript">
+   
+   
+    // 登录成功时的处理
+    function handleLoginSuccess(data) {
+        if (data.data && data.data.token) {
+            // 检测是否为iOS Safari
+            const isIOSSafari = /iPad|iPhone|iPod/.test(navigator.userAgent) && 
+                              !window.MSStream && 
+                              /Safari/i.test(navigator.userAgent) &&
+                              !/Chrome/i.test(navigator.userAgent);
+            
+            // 1. 保存 token，根据协议类型设置 secure
+            const protocol = window.location.protocol;
+            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            
+            // 修复Cookie设置，保证iOS Safari下也能正确工作
+            $.cookie('Authorization', data.data.token, {
+                path: '/',
+                expires: 7,
+                secure: protocol === 'https:',  // 在 HTTPS 连接时设置 Secure 标志
+                sameSite: isMobile ? (protocol === 'https:' ? 'None' : 'Lax') : 'Lax',  // 安全设置SameSite
+                domain: window.location.hostname
+            });
+            
+            // 2. 保存完整的用户信息
+            if (data.data.userDetails) {
+                localStorage.setItem('userInfo', JSON.stringify(data.data.userDetails));
+            }
+            
+            // 3. 设置登录状态
+            localStorage.setItem('isLoggedIn', 'true');
+            
+            // 4. 设置全局请求头
+            $.ajaxSetup({
+                headers: {
+                    'Authorization': data.data.token
+                }
+            });
+            
+            // 5. iOS Safari特殊处理：同时保存到sessionStorage
+            if (isIOSSafari) {
+                sessionStorage.setItem('Authorization', data.data.token);
+                sessionStorage.setItem('lastLoginCheck', new Date().getTime());
+                console.log("iOS Safari: 注册成功，token已保存到sessionStorage");
+            }
+            
+            return true;
+        }
+        return false;
+    }
+
+    // 修改注册按钮点击事件
+    $("#btnRegister").click(function () {
+        if (!validateForm()) {
+            return;
+        }
+        
+        var requestData = {
+            username: $("#txtUName").val(),
+            password: $("#txtPassword").val(),
+            code: $("#txtEmailCode").val()
+        };
+        
+        layer.load(1); // 显示加载动画
+        
+        $.ajax({
+            type: "POST",
+            url: "/user/register",
+            contentType: "application/json",
+            data: JSON.stringify(requestData),
+            success: function(response) {
+                layer.closeAll('loading'); // 关闭加载动画
+                console.log('Register response:', response);
+                
+                if (response.code === 200) {
+                    // 直接使用注册接口返回的 token
+                    if (handleLoginSuccess(response)) {
+                        layer.msg('Registro exitoso, redirigiendo...', {
+                            icon: 1,
+                            time: 1500
+                        }, function() {
+                            window.location.href = "/";
+                        });
+                    } else {
+                        layer.msg('¡Error al procesar la respuesta, por favor inicie sesión manualmente', {icon: 2});
+                    }
+                } else if (response.code === 502) {
+                    layer.msg('¡Código de verificación incorrecto o expirado', {icon: 2});
+                } else if (response.code === 501) {
+                    layer.msg('¡El correo electrónico ya está registrado', {icon: 2});
+                } else {
+                    layer.msg(response.msg || "¡Registro fallido", {icon: 2});
+                }
+            },
+            error: function(xhr, status, error) {
+                layer.closeAll('loading');
+                console.error('Register error details:', {
+                    status: status,
+                    error: error,
+                    responseText: xhr.responseText
+                });
+                
+                if (xhr.responseJSON && xhr.responseJSON.msg) {
+                    layer.msg(xhr.responseJSON.msg, {icon: 2});
+                } else {
+                    switch(xhr.status) {
+                        case 400:
+                            layer.msg("¡Datos de envío incorrectos!", {icon: 2});
+                            break;
+                        case 401:
+                            layer.msg("¡No autorizado!", {icon: 2});
+                            break;
+                        case 404:
+                            layer.msg("¡Servicio no encontrado!", {icon: 2});
+                            break;
+                        case 500:
+                            layer.msg("¡Error del servidor!", {icon: 2});
+                            break;
+                        default:
+                            layer.msg("¡Error del sistema!", {icon: 2});
+                    }
+                }
+            }
+        });
+    });
+
+    // 修改发送验证码按钮点击事件
+    $("#sendEmailCodeBtn").click(function(e) {
+        e.preventDefault();
+        
+        var username = $("#txtUName").val();
+        
+        // 验证邮箱格式
+        if ($.trim(username) === "") {
+            layer.msg("¡El correo electrónico no puede estar vacío!", {icon: 2});
+            return;
+        }
+        if (!/^[\w-]+(\.[\w-]+)*@([\w-]+\.)+[a-zA-Z]{2,7}$/.test(username)) {
+            layer.msg("¡Formato de correo electrónico incorrecto!", {icon: 2});
+            return;
+        }
+        
+        $.ajax({
+            type: "POST",
+            url: "/user/sendEmailCode?username=" + encodeURIComponent(username),
+            contentType: "application/json",
+            data: JSON.stringify({username: username}),
+            success: function(response) {
+                console.log('Success response:', response);
+                if (response.code === 200) {
+                    var btn = $("#sendEmailCodeBtn");
+                    btn.prop("disabled", true);
+                    var time = 60;
+                    var timer = setInterval(function() {
+                        if (time == 0) {
+                            btn.prop("disabled", false);
+                            btn.text("Enviar código");
+                            clearInterval(timer);
+                        } else {
+                            btn.text(time + "s");
+                            time--;
+                        }
+                    }, 1000);
+                    layer.msg('¡Código enviado exitosamente!', {icon: 1});
+                } else if (response.code === 501) {
+                    layer.msg('¡El correo electrónico ya está registrado!', {icon: 2});
+                } else {
+                    layer.msg(response.msg || "¡Error al enviar el código!", {icon: 2});
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Error details:', {
+                    status: status,
+                    error: error,
+                    responseText: xhr.responseText
+                });
+                layer.msg("Error de conexión", {icon: 2});
+            }
+        });
+    });
+
+    function validateForm() {
+        var password = document.getElementById('txtPassword').value;
+        var code = document.getElementById('txtEmailCode').value;
+        var username = $("#txtUName").val();
+        
+        // 邮箱非空检查
+        if ($.trim(username) === "") {
+            layer.msg("¡El correo electrónico no puede estar vacío!", {icon: 2});
+            return false;
+        }
+        // 邮箱格式检查
+        if (!/^[\w-]+(\.[\w-]+)*@([\w-]+\.)+[a-zA-Z]{2,7}$/.test(username)) {
+            layer.msg("¡Formato de correo electrónico incorrecto!", {icon: 2});
+            return false;
+        }
+        // 密码验证
+        var passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{6,20}$/;
+        if (!passwordPattern.test(password)) {
+            layer.msg('¡La contraseña debe contener letras mayúsculas y minúsculas y números, longitud 6-20!', {icon: 2});
+            return false;
+        }
+        
+        // 验证码验证
+        if (!code || code.trim() === "") {
+            layer.msg('¡Ingrese el código de verificación!', {icon: 2});
+            return false;
+        }
+        if (code.length !== 6) {
+            layer.msg('¡El código de verificación debe tener 6 dígitos!', {icon: 2});
+            return false;
+        }
+        return true;
+    }
+
+        // 添加验证登录状态的函数
+        function verifyLoginStatus() {
+        return new Promise((resolve, reject) => {
+            $.ajax({
+                url: '/user/checkLoginStatus',
+                type: 'GET',
+                success: function(response) {
+                    console.log('Login status:', response);
+                    resolve(response);
+                },
+                error: function(xhr, status, error) {
+                    console.error('Login status check failed:', error);
+                    reject(error);
+                }
+            });
+        });
+    }
+</script>
+
+</html>

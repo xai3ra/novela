@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="common/header :: common_head(~{::title},~{::meta},~{},~{::style})">
+    <title th:text="${application.website.name}"></title>
+    <meta name="keywords" th:content="${application.website.keyword}" />
+    <meta name="description" th:content="${application.website.description}" />
+
+    <style>
+        /* Fallback for icons if images missing */
+        i {
+            font-style: normal;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Main "Monitor" Container -->
+    <div class="glass-monitor">
+
+        <!-- Header: Logo & Search -->
+        <!-- Header & Nav loaded from shared component -->
+        <div th:replace="common/top :: top('0')"></div>
+
+        <!-- Main Content Scroll Area -->
+        <main class="monitor-content">
+
+            <!-- HERO SECTION: 5 Big Cards -->
+            <!-- Data Source: bookMap['0'] (Carousel Data) -->
+            <section class="hero-grid">
+                <!-- Limit to 5 items for the visual design -->
+                <div class="hero-card" th:each="book,iterStat : ${bookMap['0']}" th:if="${iterStat.index < 5}">
+                    <img th:src="${book.picUrl}" class="hero-bg" th:alt="${book.bookName}">
+                    <div class="hero-content">
+                        <div class="hero-title" th:text="${book.bookName}">BOOK TITLE</div>
+                        <div class="hero-meta" th:text="${book.authorName}">AUTHOR NAME</div>
+                        <div class="hero-bar"></div>
+                    </div>
+                    <a th:href="'/book/'+${book.bookId}+'.html'"
+                        style="position:absolute; top:0; left:0; width:100%; height:100%;"></a>
+                </div>
+            </section>
+
+            <!-- TRENDING STRIP: Horizontal Scroll -->
+            <!-- Data Source: bookMap['3'] (Trending), using bookMap['2'] (Weekly) as fallback if needed -->
+            <section class="trending-section">
+                <div class="section-header">
+                    <div class="section-title">HISTORIAS POPULARES</div>
+                    <div class="social-icons" style="transform: scale(0.8);">
+                        <div class="social-icon">f</div>
+                        <div class="social-icon">x</div>
+                        <div class="social-icon">ig</div>
+                    </div>
+                </div>
+
+                <div class="trending-strip">
+                    <!-- Iterate over trending/weekly books -->
+                    <div class="mini-card" th:each="book : ${bookMap['2']}">
+                        <img th:src="${book.picUrl}" class="mini-cover" th:alt="${book.bookName}">
+                        <div class="mini-info">
+                            <div class="mini-title" th:text="${book.bookName}">Book Name</div>
+                            <div class="mini-author" th:text="${book.authorName}">Author</div>
+                        </div>
+                        <a th:href="'/book/'+${book.bookId}+'.html'"
+                            style="position:absolute; top:0; left:0; width:100%; height:100%;"></a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MÁS LEÍDOS SECTION -->
+            <section class="trending-section">
+                <div class="section-header">
+                    <div class="section-title">MÁS LEÍDOS</div>
+                </div>
+
+                <div class="trending-strip">
+                    <!-- Using bookMap['1'] for Most Read books -->
+                    <div class="mini-card" th:each="book : ${bookMap['1']}">
+                        <img th:src="${book.picUrl}" class="mini-cover" th:alt="${book.bookName}">
+                        <div class="mini-info">
+                            <div class="mini-title" th:text="${book.bookName}">Book Name</div>
+                            <div class="mini-author" th:text="${book.authorName}">Author</div>
+                        </div>
+                        <a th:href="'/book/'+${book.bookId}+'.html'"
+                            style="position:absolute; top:0; left:0; width:100%; height:100%;"></a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ACTUALIZACIONES RECIENTES SECTION -->
+            <section class="trending-section">
+                <div class="section-header">
+                    <div class="section-title">ACTUALIZACIONES RECIENTES</div>
+                </div>
+
+                <div class="trending-strip">
+                    <!-- Using bookMap['4'] for Recently Updated books -->
+                    <div class="mini-card" th:each="book : ${bookMap['4']}">
+                        <img th:src="${book.picUrl}" class="mini-cover" th:alt="${book.bookName}">
+                        <div class="mini-info">
+                            <div class="mini-title" th:text="${book.bookName}">Book Name</div>
+                            <div class="mini-author" th:text="${book.authorName}">Author</div>
+                        </div>
+                        <a th:href="'/book/'+${book.bookId}+'.html'"
+                            style="position:absolute; top:0; left:0; width:100%; height:100%;"></a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FOOTER LINKS (Minimalist) -->
+            <div
+                style="display:flex; justify-content:center; gap:30px; margin-top:20px; font-size:12px; color:var(--text-secondary);">
+                <a href="#" style="color:inherit; text-decoration:none;">SOBRE NOSOTROS</a>
+                <a href="#" style="color:inherit; text-decoration:none;">TÉRMINOS</a>
+                <a href="#" style="color:inherit; text-decoration:none;">PRIVACIDAD</a>
+                <a href="/user/feedback.html" style="color:inherit; text-decoration:none;">CONTACTO</a>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Scripts (Keep minimal) -->
+
+</body>
+
+</html>

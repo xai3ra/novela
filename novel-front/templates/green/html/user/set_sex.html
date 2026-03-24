@@ -1,0 +1,154 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head th:replace="common/header :: common_head(~{::title},~{},~{::link},~{})">
+    <title th:text="'Modificar género'+${application.website.name}"></title>
+    <link rel="stylesheet" href="/css/user.css"/>
+</head>
+<body class="">
+
+<div th:replace="common/top :: top('')">
+</div>
+<div class="main box_center cf">
+    <div class="userBox cf">
+        <div class="my_l">
+
+            <ul class="log_list">
+                <li><a class="link_1 " href="/user/userinfo.html">Centro personal</a></li>
+                <li><a class="link_4" href="/user/favorites.html">Mi Estantería</a></li>
+                <li><a class="link_6" href="/user/comment.html">Mis comentarios</a></li>
+                <li><a class="link_7 " href="/user/feedback_list.html">Mis feedbacks</a></li>
+                <li><a class="link_8 on" href="/user/setup.html">Configuración</a></li>
+            </ul>
+
+        </div>
+        <div class="my_r">
+            <div class="my_info cf">
+                <div class="my_info_txt">
+                    <ul class="mytab_list">
+                        <li><i class="tit">Mi género</i>
+                            <label class="gender-option"><input type="radio" name="sex" value="0" onchange="highlightSelection(this)"/>&nbsp;Hombre</label>
+                            <label class="gender-option ml20"><input type="radio" name="sex" value="1" onchange="highlightSelection(this)" checked/>&nbsp;Mujer</label>
+                            <label class="gender-option ml20"><input type="radio" name="sex" value="2" onchange="highlightSelection(this)"/>&nbsp;Otros</label>
+                        </li>
+                        <li class="mt20"><i class="tit">&nbsp;</i><input type="button" onclick="updateSex()" name="btn"
+                                                                         value="Modificar" id="btn" class="s_btn btn_red"/>
+                        </li>
+                        <li><i class="tit">&nbsp;</i><span id="LabErr"></span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="common/footer :: footer">
+</div>
+<div th:replace="common/js :: js"></div>
+<style>
+    .gender-option {
+        padding: 6px 12px;
+        border-radius: 4px;
+        transition: all 0.3s;
+        border: 1px solid transparent;
+    }
+    
+    .gender-option.selected {
+        background-color: rgba(102, 205, 170, 0.1);
+        border: 1px solid #66CDAA;
+        color: #66CDAA;
+        font-weight: bold;
+    }
+</style>
+
+<script type="text/javascript">
+    // 修改为高亮选中的选项
+    function highlightSelection(radioBtn) {
+        // 先移除所有选中样式
+        document.querySelectorAll('.gender-option').forEach(function(option) {
+            option.classList.remove('selected');
+        });
+        
+        // 为当前选中项添加样式
+        radioBtn.closest('.gender-option').classList.add('selected');
+    }
+
+    //查询用户信息
+    $.ajax({
+        type: "get",
+        url: "/user/userInfo",
+        data: {},
+        dataType: "json",
+        success: function (data) {
+            if (data.code == 200) {
+                console.log("用户信息:", data.data);
+                console.log("用户性别:", data.data.userSex, typeof data.data.userSex);
+                
+                // 先清除所有选中状态
+                $("input[name=sex]").prop("checked", false);
+                document.querySelectorAll('.gender-option').forEach(function(option) {
+                    option.classList.remove('selected');
+                });
+                
+                // 根据用户性别设置选中状态
+                if (data.data.userSex === '0' || data.data.userSex === 0) {
+                    $("input[name=sex][value='0']").prop("checked", true);
+                    $("input[name=sex][value='0']").closest('.gender-option').classList.add('selected');
+                } else if (data.data.userSex === '1' || data.data.userSex === 1) {
+                    $("input[name=sex][value='1']").prop("checked", true);
+                    $("input[name=sex][value='1']").closest('.gender-option').classList.add('selected');
+                } else if (data.data.userSex === '2' || data.data.userSex === 2) {
+                    $("input[name=sex][value='2']").prop("checked", true);
+                    $("input[name=sex][value='2']").closest('.gender-option').classList.add('selected');
+                }
+            } else if (data.code == 1001) {
+                //未登录
+                location.href = '/user/login.html?originUrl=' + encodeURIComponent(location.href);
+            } else {
+                layer.alert(data.msg);
+            }
+        },
+        error: function () {
+            layer.alert('Error de internet');
+        }
+    })
+
+    function updateSex() {
+        var selectedSex = $("input[name=sex]:checked").val();
+        if (!selectedSex) {
+            layer.alert('Por favor seleccione su género', {title: 'Aviso'});
+            return;
+        }
+        
+        console.log("提交性别:", selectedSex);
+        
+        $.ajax({
+            type: "POST",
+            url: "/user/updateUserInfo",
+            data: {'userSex': selectedSex},
+            dataType: "json",
+            success: function (data) {
+                console.log("更新结果:", data);
+                
+                if (data.code == 200) {
+                    layer.alert('Género modificado con éxito', {title: 'Éxito'}, function(index){
+                        window.location.href = '/user/setup.html';
+                        layer.close(index);
+                    });
+                } else if (data.code == 1001) {
+                    //未登录
+                    location.href = '/user/login.html?originUrl=' + encodeURIComponent(location.href);
+                } else {
+                    layer.alert(data.msg, {title: 'Error'});
+                }
+            },
+            error: function (xhr) {
+                console.error("更新失败:", xhr);
+                layer.alert('Error de internet', {title: 'Error'});
+            }
+        })
+    }
+</script>
+
+</body>
+</html>

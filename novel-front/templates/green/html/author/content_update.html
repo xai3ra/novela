@@ -1,0 +1,487 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
+    <title>Sistema de gestión de autores</title>
+    <link href="/images/favicon.ico" type="image/x-icon" rel="shortcut icon"/>
+    <link rel="stylesheet" href="/css/base.css?v=1"/>
+    <link rel="stylesheet" href="/css/user.css"/>
+    <style type="text/css">
+        /* 恢复灰色背景 */
+        body, html {
+            background: #f5f5f5;
+            border: none;
+        }
+        
+        /* 内容区域保持白色背景并添加圆角和阴影 */
+        .main {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-top: 20px;
+            margin-bottom: 20px;
+            padding: 20px;
+            width: 910px !important;
+            margin: 20px auto;
+            float: none;
+            box-sizing: border-box;
+        }
+        
+        .userBox {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            width: 100%;
+            float: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        /* 确保单选按钮可见 */
+        input[type="radio"] {
+            display: inline-block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            width: 14px !important;
+            height: 14px !important;
+            margin-right: 5px !important;
+            vertical-align: middle !important;
+            position: relative !important;
+            z-index: 5 !important;
+            -webkit-appearance: auto !important;
+            -moz-appearance: auto !important;
+            appearance: auto !important;
+        }
+        
+        /* 增强单选按钮的标签样式 */
+        input[type="radio"] + span,
+        input[type="radio"] + label {
+            display: inline-block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            margin-right: 15px !important;
+        }
+        
+        /* 美化单选按钮组 */
+        .radio-options {
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .radio-label {
+            display: inline-flex !important;
+            align-items: center;
+            margin-right: 20px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .radio-label span {
+            color: #333;
+        }
+        
+        /* 调整输入框宽度 */
+        #bookContent {
+            width: 850px !important;
+            min-width: 850px !important;
+            max-width: 100%;
+            box-sizing: border-box;
+            font-family: Georgia, serif;
+            font-size: 16px;
+            line-height: 1.6;
+            white-space: pre-wrap; /* 保留空格和换行 */
+        }
+        
+        /* 标题输入框样式 - 与内容输入框完全一致 */
+        #bookIndex, .s_input {
+            width: 850px !important;
+            min-width: 850px !important;
+            max-width: 100%;
+            box-sizing: border-box;
+            font-family: Georgia, serif;
+            font-size: 16px;
+            line-height: 1.6;
+            padding: 10px; 
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            display: block;
+        }
+        
+        /* 隐藏左侧菜单 */
+        .my_l {
+            display: none;
+        }
+        
+        /* 调整右侧内容宽度 */
+        .my_r {
+            width: 100% !important;
+            border: none !important;
+            background: none !important;
+            float: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        
+        /* 调整内容居中 */
+        .user_l {
+            margin: 0 auto !important;
+            float: none !important;
+            width: 100% !important;
+            border: none !important;
+            background: none !important;
+            padding: 0 !important;
+        }
+        
+        .my_bookshelf {
+            width: 100% !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border: none !important;
+            background: none !important;
+        }
+        
+        /* 统一按钮样式 - 右上角样式 */
+        .header-buttons {
+            float: right;
+            display: flex;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+        
+        .btn-header {
+            display: inline-block;
+            padding: 8px 20px;
+            background-color: #6dcea0;
+            color: #fff;
+            border-radius: 20px;
+            font-size: 14px;
+            text-align: center;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-header:hover {
+            background-color: #5cb38a;
+            text-decoration: none;
+        }
+        
+        /* 章节标题与按钮区域布局 */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        
+        .page-title {
+            margin: 0;
+            font-size: 20px;
+        }
+        
+        /* 错误消息样式 */
+        #LabErr {
+            color: #ff4d4f;
+            font-weight: bold;
+            display: block;
+            text-align: center;
+            margin: 10px 0;
+        }
+        
+        /* 标签样式 */
+        b {
+            display: block;
+            margin: 15px 0 5px 0;
+        }
+        
+        .log_list li {
+            margin: 5px 0;
+            list-style: none;
+        }
+        
+        .log_list {
+            padding: 0;
+        }
+        
+        .header {
+            background: #66CDAA !important;
+        }
+        
+        /* 添加错误提示样式 */
+        .char-limit-error {
+            color: #ff4d4f;
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 5px;
+            display: none;
+            padding: 5px 0;
+        }
+        
+        /* 删除input-error类的红色背景 */
+        .input-error {
+            border: 1px solid #ff4d4f !important;
+        }
+    </style>
+</head>
+<body class="">
+
+<div class="header">
+    <div class="mainNav" id="mainNav">
+        <div class="box_center cf"
+             style="text-align: center;height: 44px;line-height: 48px;color: #fff;font-size: 16px;">
+
+            Sistema de gestión de escritores
+
+        </div>
+    </div>
+</div>
+
+<div class="main box_center cf">
+    <form method="post" action="./register.html" id="form2">
+        <div class="user_l">
+            <div class="page-header">
+                <h3 class="page-title">Rellena los capítulos de la novela</h3>
+                <div class="header-buttons">
+                    <input type="button" onclick="goBackToChapterList()" name="btnBackToList" value="Volver al listado" class="btn-header">
+                    <input type="button" onclick="addBookContent()" name="btnRegister" value="Enviar" id="btnRegister" class="btn-header">
+                </div>
+            </div>
+            <span id="LabErr"></span>
+            <ul class="log_list">
+                <b>Título del capítulo：</b>
+                <li>
+                    <input type="text" id="bookIndex" name="bookIndex" class="s_input" maxlength="75" placeholder="Máximo 75 caracteres">
+                    <div id="charLimitError" class="char-limit-error">Aviso: Has alcanzado el límite máximo de 75 caracteres</div>
+                </li>
+                <b>Contenido del capítulo：</b>
+                <li id="contentLi">
+                <textarea name="bookContent" rows="30" id="bookContent" style="width:850px !important; min-width:850px !important; max-width:100%; font-family:Georgia, serif; font-size:16px; line-height:1.6; white-space:pre-wrap; padding:20px; box-sizing: border-box; background-color: #fff; color: #333; border: 1px solid #ddd; border-radius: 4px;" spellcheck="false"></textarea>
+                </li>
+            </ul>
+        </div>
+    </form>
+</div>
+
+
+</body>
+<script src="/javascript/jquery-1.8.0.min.js" type="text/javascript"></script>
+<script src="/layui/layui.all.js" type="text/javascript"></script>
+<script src="/javascript/header.js" type="text/javascript"></script>
+<script src="/javascript/user.js" type="text/javascript"></script>
+<script src="/javascript/common.js" type="text/javascript"></script>
+
+<script language="javascript" type="text/javascript">
+    var lock = false;
+    var MAX_TITLE_LENGTH = 75; // 恢复原来的75字符限制
+    var bookId = getSearchString("bookId");
+    var indexId = getSearchString("indexId");
+    
+    // 页面加载完成后初始化
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log("DOM cargado - Versión actualizada");
+        var titleInput = document.getElementById('bookIndex');
+        
+        // 设置最大长度
+        titleInput.maxLength = MAX_TITLE_LENGTH;
+        
+        // 添加输入事件监听
+        titleInput.addEventListener('input', function() {
+            checkTitleLength(this);
+        });
+        
+        // 加载内容
+        loadChapterContent();
+        
+        // 初始检查标题长度
+        setTimeout(function() {
+            checkTitleLength(titleInput);
+        }, 1000);
+    });
+    
+    // 加载章节内容
+    function loadChapterContent() {
+        // 获取章节名称和VIP状态
+        var indexName = decodeURI(decodeURI(getSearchString("indexName")));
+        var isVip = getSearchString("isVip");
+        
+        // 设置章节标题
+        if (indexName) {
+            document.getElementById('bookIndex').value = indexName;
+            console.log("Título del capítulo cargado: " + indexName);
+        }
+        
+        // 添加VIP标识
+        if (isVip) {
+            var contentLi = document.getElementById("contentLi");
+            var vipHtml = "<b>Premium：</b>" +
+                "<li class=\"radio-options\">" +
+                "    <label class=\"radio-label\">" +
+                "        <input type=\"radio\" disabled name=\"isVip\" value=\"0\"" + (isVip == "0" ? " checked" : "") + ">" +
+                "        <span>Gratis</span>" +
+                "    </label>" +
+                "    <label class=\"radio-label\">" +
+                "        <input type=\"radio\" disabled name=\"isVip\" value=\"1\"" + (isVip == "1" ? " checked" : "") + ">" +
+                "        <span>Premium</span>" +
+                "    </label>" +
+                "</li><br/>";
+            
+            // 在contentLi后面插入VIP选项
+            contentLi.insertAdjacentHTML('afterend', vipHtml);
+        }
+        
+        // 加载章节内容
+        $.ajax({
+            type: "get",
+            url: "/author/queryIndexContent/" + indexId,
+            data: {},
+            dataType: "json",
+            success: function (data) {
+                if (data.code == 200) {
+                    $("#bookContent").val(data.data);
+                } else {
+                    layer.alert(data.msg);
+                }
+            },
+            error: function () {
+                lock = false;
+                layer.alert('Error de internet');
+            }
+        });
+    }
+    
+    // 专门检查标题长度的函数
+    function checkTitleLength(inputElement) {
+        console.log("Verificando longitud del título");
+        var maxLength = MAX_TITLE_LENGTH;
+        var currentLength = inputElement.value.length;
+        console.log("Longitud actual: " + currentLength + " / Máximo: " + maxLength);
+        
+        if (currentLength > maxLength) {
+            // 截断文本
+            inputElement.value = inputElement.value.substring(0, maxLength);
+            currentLength = maxLength;
+            // 显示错误提示
+            document.getElementById("charLimitError").style.display = "block";
+            document.getElementById("charLimitError").innerHTML = "Error: El título del capítulo no puede tener más de " + maxLength + " caracteres";
+            // 添加错误样式
+            inputElement.classList.add('input-error');
+            // 将错误信息也显示在LabErr区域
+            document.getElementById("LabErr").innerHTML = "Error: El título del capítulo no puede tener más de " + maxLength + " caracteres";
+            return false;
+        } else if (currentLength == maxLength) {
+            // 显示警告但不是错误
+            document.getElementById("charLimitError").style.display = "block";
+            document.getElementById("charLimitError").innerHTML = "Aviso: Has alcanzado el límite máximo de " + maxLength + " caracteres";
+            inputElement.classList.remove('input-error');
+            document.getElementById("LabErr").innerHTML = "";
+            return true;
+        } else {
+            // 隐藏错误提示
+            document.getElementById("charLimitError").style.display = "none";
+            // 移除错误样式
+            inputElement.classList.remove('input-error');
+            // 清除LabErr区域的错误信息
+            document.getElementById("LabErr").innerHTML = "";
+            return true;
+        }
+    }
+    
+    // 表单验证函数
+    function validateForm() {
+        console.log("Validando formulario");
+        var titleInput = document.getElementById('bookIndex');
+        var contentInput = document.getElementById('bookContent');
+        var isValid = true;
+        
+        // 验证标题长度
+        if (!checkTitleLength(titleInput)) {
+            console.log("Error de longitud de título");
+            isValid = false;
+        }
+        
+        // 验证标题是否为空
+        if (!titleInput.value.trim()) {
+            document.getElementById("LabErr").innerHTML = "El nombre del capítulo no puede estar vacío！";
+            titleInput.classList.add('input-error');
+            console.log("Error: título vacío");
+            isValid = false;
+        }
+        
+        // 验证内容是否为空
+        if (!contentInput.value.trim()) {
+            document.getElementById("LabErr").innerHTML = "El contenido del capítulo no puede estar vacío！";
+            contentInput.classList.add('input-error');
+            console.log("Error: contenido vacío");
+            isValid = false;
+        }
+        
+        console.log("Validación completada: " + (isValid ? "Éxito" : "Fallo"));
+        return isValid;
+    }
+    
+    // 返回章节列表函数
+    function goBackToChapterList() {
+        if(bookId) {
+            window.location.href = '/author/index_list.html?bookId=' + bookId;
+        } else {
+            window.location.href = '/author/index.html';
+        }
+    }
+    
+    function addBookContent() {
+        if(lock){
+            return;
+        }
+        
+        // 先执行表单验证
+        if (!validateForm()) {
+            console.log("Validación fallida, deteniendo envío");
+            return;
+        }
+        
+        lock = true;
+        console.log("Enviando contenido actualizado del libro");
+        
+        // 清除之前的错误信息
+        document.getElementById("LabErr").innerHTML = "";
+        
+        // 显示加载中提示
+        var loadingIndex = layer.load(1, {
+            shade: [0.1,'#fff'] // 0.1透明度的白色背景
+        });
+
+        var indexName = document.getElementById("bookIndex").value;
+        var content = document.getElementById("bookContent").value;
+
+        // 直接提交章节更新
+        $.ajax({
+            type: "POST",
+            url: "/author/updateBookContent",
+            data: {'indexId':indexId,'indexName':indexName,'content':content},
+            dataType: "json",
+            timeout: 30000, // 30秒超时
+            success: function (data) {
+                layer.close(loadingIndex);
+                if (data.code == 200) {
+                    // 提交成功，直接跳转
+                    window.location.href = '/author/index_list.html?bookId='+bookId;
+                } else {
+                    lock = false;
+                    document.getElementById("LabErr").innerHTML = data.msg || "Error al actualizar el capítulo";
+                }
+            },
+            error: function () {
+                layer.close(loadingIndex);
+                lock = false;
+                document.getElementById("LabErr").innerHTML = "Error de conexión";
+            }
+        });
+    }
+</script>
+</html>

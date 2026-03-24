@@ -1,0 +1,255 @@
+/* Glassmorphism Design System */
+:root {
+    --glass-bg: rgba(255, 255, 255, 0.05);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    --accent-color: #00f2ff; /* Neon Cyan */
+    --accent-glow: 0 0 10px rgba(0, 242, 255, 0.5);
+    --text-primary: #ffffff;
+    --text-secondary: #a0a0a0;
+    --bg-dark: #0f172a;
+    --bg-darker: #020617;
+}
+
+body {
+    background-color: var(--bg-dark);
+    background-image: 
+        radial-gradient(circle at 10% 20%, rgba(4, 157, 255, 0.2) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(255, 0, 221, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, #0f172a 0%, #020617 100%);
+    color: var(--text-primary);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+}
+
+/* Global Glass Utility */
+.glass-panel {
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    border-radius: 16px;
+}
+
+/* Typography Overrides */
+h1, h2, h3, h4, h5, h6 {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+a {
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+}
+
+a:hover {
+    color: var(--accent-color);
+    text-shadow: var(--accent-glow);
+}
+
+/* Base Layout Overrides */
+.box_center {
+    width: 1200px !important; /* Wider for modern look */
+    max-width: 95vw;
+}
+
+/* Navigation */
+.topBar {
+    background: rgba(0, 0, 0, 0.3) !important;
+    border-bottom: 1px solid var(--glass-border) !important;
+    color: var(--text-secondary);
+}
+
+.topBar a {
+    color: var(--text-secondary);
+}
+
+.topBar a:hover {
+    color: var(--accent-color);
+}
+
+.searchBar .s_int {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid var(--glass-border) !important;
+    color: white !important;
+    border-radius: 20px 0 0 20px !important;
+}
+
+.searchBar .search_btn {
+    background-color: var(--accent-color) !important;
+    opacity: 0.8;
+}
+
+.searchBar .search_btn:hover {
+    opacity: 1;
+    box-shadow: var(--accent-glow);
+}
+
+.mainNav {
+    background: rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    margin-top: 20px;
+    backdrop-filter: blur(10px);
+}
+
+.mainNav .nav li a {
+    color: var(--text-primary) !important;
+    border-bottom: 2px solid transparent !important;
+}
+
+.mainNav .nav li a:hover, .mainNav .nav li.on a {
+    color: var(--accent-color) !important;
+    border-bottom: 2px solid var(--accent-color) !important;
+    background: rgba(0, 242, 255, 0.05);
+}
+
+/* Content Blocks */
+.channelWrap {
+    background: var(--glass-bg) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px !important;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+    margin-bottom: 30px !important;
+    padding: 25px !important;
+}
+
+/* Headings */
+.channelWrap .title h2, 
+.channelWrap .rightBox .title h3 {
+    border-left: 4px solid var(--accent-color);
+    padding-left: 15px;
+    font-size: 22px !important;
+    letter-spacing: 0.5px;
+}
+
+/* Lists and Cards */
+.rightList li {
+    border-bottom: 1px solid var(--glass-border) !important;
+}
+
+.rightList .book_name a {
+    color: var(--text-primary) !important;
+}
+
+.rightList .book_intro {
+    background: rgba(0,0,0,0.2) !important;
+    border: 1px solid var(--glass-border) !important;
+    color: var(--text-secondary) !important;
+}
+
+.items_txt h4 a {
+    color: var(--text-primary) !important;
+    font-size: 18px !important;
+}
+
+.items_txt .author a {
+    color: var(--text-secondary) !important;
+}
+
+.items_txt .intro {
+    color: var(--text-secondary) !important;
+}
+
+/* Tables */
+.updateTable th {
+    background: rgba(255,255,255,0.05) !important;
+    color: var(--text-primary) !important;
+    border-bottom: 1px solid var(--glass-border) !important;
+}
+
+.updateTable td {
+    border-top: 1px solid var(--glass-border) !important;
+    color: var(--text-secondary) !important;
+}
+
+.updateTable .name a {
+    color: var(--accent-color) !important;
+}
+
+.updateTable tr:hover td {
+    background: rgba(255,255,255,0.05);
+}
+
+/* Carousel/Slider specific fixes */
+.sliderContent {
+    background: transparent !important;
+}
+
+.scBigImg {
+    border: 1px solid var(--glass-border) !important;
+    box-shadow: 0 0 20px rgba(0,0,0,0.5) !important;
+}
+
+.scSmallImg li {
+    border: 1px solid var(--glass-border) !important;
+    opacity: 0.6;
+}
+
+.scSmallImg li.on {
+    border: 2px solid var(--accent-color) !important;
+    opacity: 1;
+    box-shadow: var(--accent-glow) !important;
+}
+
+/* Buttons */
+.btn_red, .btn_ora, .btn_link {
+    background: linear-gradient(135deg, var(--accent-color), #00a8ff) !important;
+    border: none !important;
+    box-shadow: 0 4px 15px rgba(0, 242, 255, 0.3) !important;
+    color: #000 !important;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.btn_gray {
+    background: rgba(255,255,255,0.1) !important;
+    border: 1px solid var(--glass-border) !important;
+    color: var(--text-primary) !important;
+}
+
+.btn_gray:hover {
+    background: rgba(255,255,255,0.2) !important;
+}
+
+/* Footer */
+.footer {
+    border-top: 1px solid var(--glass-border) !important;
+    background: rgba(0,0,0,0.4) !important;
+    color: var(--text-secondary) !important;
+}
+
+/* Specific component overrides from original style block */
+.channelWrap.channelBanner {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 20px; /* Added gap back for breathing room */
+}
+
+/* Hot Articles */
+.hot_articles {
+    width: 50% !important;
+}
+
+.hot_articles dt a {
+    color: var(--accent-color) !important;
+    font-size: 18px !important;
+}
+
+.hot_articles dd a {
+    color: var(--text-secondary) !important;
+}
+
+.hot_articles dd a:hover {
+    color: var(--text-primary) !important;
+}
+
+.hot_articles dl {
+    border-bottom: 1px solid var(--glass-border) !important;
+}

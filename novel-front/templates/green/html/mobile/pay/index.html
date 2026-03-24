@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <title th:text="${application.website.name}+'Recargar'"></title>
+
+    <meta name="keywords"
+          th:content="${application.website.name}+',Novelas boutique, sitio web pop-up, pop-up, sitio web de novelas pop-up, novelas gratis, lectura de novelas, ranking de novelas, novelas ligeras, descarga de novelas txt, descarga de libros electrónicos'">
+
+    <meta name="description"
+          th:content="${application.website.name}+'Excelente web de novelas españolas,'+${application.website.name}+'Proporcionar un gran número de novelas populares de la red, novelas ligeras de lectura en línea y novelas TXT para descargar, dedicada a la colección de novelas de calidad de la red, el cálculo inteligente de las calificaciones de novela, para crear una lista de novelas, comprometidos con ningún anuncio y sin ventanas emergentes novelas entorno de lectura.。'">
+
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.paypal.com https://*.paypal.com https://*.paypalobjects.com;">
+
+    <div th:include="mobile/common/css :: css"></div>
+
+    <style type="text/css">
+        .line-limit-length {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .indexP p a {
+            color: #4c6978;
+        }
+
+        .Readarea {
+            font-size: 18px;
+            line-height: 35px;
+            padding: 10px;
+            color: #263238;
+        }
+
+        div, p {
+            wrap-work: break-word;
+            word-break: break-all;
+            word-wrap: break-word;
+            word-break: normal;
+            -moz-box-sizing: border-box;
+            -webkit-box-sizing: border-box;
+            box-sizing: border-box;
+            -ms-box-sizing: border-box;
+        }
+
+        .indexDiv a {
+            margin-left: 20px;
+        }
+
+        img {
+            width: 130px;
+            height: 180px;
+        }
+
+        .payHead {
+            height: 36px;
+            line-height: 36px;
+            padding: 20px 0 50px;
+            margin: 0 24px;
+            font-size: 16px;
+            border-bottom: 1px solid #eaeaea;
+            zoom: 1;
+        }
+
+        .pay_way li {
+            text-align: center;
+            cursor: pointer;
+            border: 2px solid #eee;
+            margin: 20px 0px 3px 43px;
+            padding-top: 20px;
+            padding-bottom: 20px;
+        }
+        
+        .pay_way li.on {
+            border-color: #ff5722;
+        }
+        
+        #paypal-button-container {
+            width: 100%;
+            max-width: 100%;
+            margin: 15px 0;
+            padding: 0 15px;
+        }
+        
+        #result-message {
+            padding: 0 15px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .pay_Checkout {
+            margin: 15px 15px;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+        
+        .pay_Checkout li {
+            line-height: 30px;
+        }
+        
+        .red {
+            color: #ff5722;
+        }
+        
+        /* 加载动画样式 */
+        .loading-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            border-left-color: #09f;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+<!-- 检查用户是否登录，未登录直接跳转到登录页面 -->
+<script type="text/javascript">
+(function() {
+    // 检查用户是否已登录
+    var isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+    var userInfo = localStorage.getItem('userInfo');
+    
+    if (!isLoggedIn || !userInfo) {
+        // 用户未登录，直接跳转到登录页面，保留当前URL作为返回地址
+        window.location.href = '/user/login.html?originUrl=' + encodeURIComponent(window.location.href);
+    }
+})();
+</script>
+
+<input type="hidden" id="limit" th:value="${limit}"/>
+<input type="hidden" id="curr" th:value="${curr}"/>
+<input type="hidden" id="total" th:value="${total}"/>
+<input type="hidden" id="ids" th:value="${ids}"/>
+<input type="hidden" id="bookStatus" th:value="${bookStatus}"/>
+<input type="hidden" id="token" th:value="${token}"/>
+<input type="hidden" id="keyword" th:value="${keyword}"/>
+<input type="hidden" id="catId" th:value="${catId}"/>
+<input type="hidden" id="sortBy" th:value="${sortBy}"/>
+<input type="hidden" id="sort" th:value="${sort}"/>
+
+<div style="height: 50px;line-height: 50px;text-align: center" class="layui-header header header-doc  layui-bg-cyan">
+    <div style="width:10%;float: left;margin-left: 10px">
+        <a href="javascript:history.go(-1)">
+            <i style="font-size: 20px;color: #fff;" class="layui-icon">&#xe65c;</i></a>
+    </div>
+    <b class="layui-icon">Recargar</b>
+    <div style="width:10%;float: right;margin-right: 10px"><a href="/">
+        <i style="font-size: 20px;color: #fff;" class="layui-icon">&#xe68e;</i>
+    </a>
+    </div>
+</div>
+<div id="body" class="layui-row">
+    <div class="payHead cf">
+        <div class="fl">
+            Cuenta：<span class="user_name" id="my_name"></span>&nbsp;&nbsp;&nbsp;&nbsp;Saldo：<em
+                style="color: #66CDAA" id="accountBalance"><i class="loading-spinner"></i></em> X Coins
+        </div>
+    </div>
+    
+    <div class="layui-row" style="text-align: center;padding: 0 15px;">
+        <h5>Método de pago</h5>
+        <!-- PayPal按钮容器 -->
+        <div id="paypal-button-container"></div>
+        <p id="result-message"></p>
+    </div>
+    
+    <div style="text-align: center;padding: 0 15px;">
+        <h5>Importe de recarga</h5>
+    </div>
+    
+    <div id="ulCurrency" class="pay_way layui-row" style="text-align: center;">
+        <li vals="10" data-currency="EUR" class="layui-col-xs5 layui-col-sm5 layui-col-md5">
+            <div class="layui-panel">
+                <div><strong>10€</strong><br><span class="pay_mn">1000 X Coins</span></div>
+            </div>
+        </li>
+        <li vals="20" data-currency="EUR" class="layui-col-xs5 layui-col-sm5 layui-col-md5">
+            <div class="layui-panel">
+                <div><strong>20€</strong><br><span class="pay_mn">2000 X Coins</span></div>
+            </div>
+        </li>
+        <li vals="50" data-currency="EUR" class="layui-col-xs5 layui-col-sm5 layui-col-md5">
+            <div class="layui-panel">
+                <div><strong>50€</strong><br><span class="pay_mn">5250 X Coins</span></div>
+            </div>
+        </li>
+        <li vals="100" data-currency="EUR" class="layui-col-xs5 layui-col-sm5 layui-col-md5">
+            <div class="layui-panel">
+                <div><strong>100€</strong><br><span class="pay_mn">11000 X Coins</span></div>
+            </div>
+        </li>
+    </div>
+    
+    <ul class="pay_Checkout" id="ulCheckout">
+        <li>Tipo de cambio: 
+            <span id="exchangeRate">1€ = 100 X Coins</span>
+        </li>
+        <li>Total: <em class="red" id="showTotal">10€</em> Recibirás <em class="red" id="showRemark">1000 X Coins</em></li>
+    </ul>
+    
+    <div style="padding: 0 15px 20px 15px;">
+        <strong>Aviso importante</strong>
+        <ul style="list-style: none; padding-left: 0; margin-top: 10px;">
+            <li>1. Los X Coins solo son válidos en esta plataforma</li>
+            <li>2. Métodos aceptados: PayPal, Tarjetas Visa/Mastercard</li>
+            <li>3. Bonificación: 50€ (+5%), 100€ (+10%)</li>
+            <li>4. Problemas con el pago? <a href="/user/feedback.html" target="_blank">Contactar</a></li>
+        </ul>
+    </div>
+
+    <form action="/pay/payPal" method="post" id="payform" name="payform">
+        <input type="hidden" id="pValue" name="payAmount" value="10"/>
+        <input type="hidden" id="currencyType" name="currency" value="EUR"/>
+    </form>
+</div>
+
+<div th:replace="mobile/common/footer :: footer">
+</div>
+
+<a name="buttom"></a>
+
+<div th:replace="mobile/common/js :: js"></div>
+
+<!-- 添加PayPal JS SDK -->
+<script
+    src="https://www.paypal.com/sdk/js?client-id=AYvZUPbq3y00NotSRgl1AzBY5EY_p2h1S7Rbcm_uqzfitjU0lhhqENqvDhLXtSTG5phlgQjKDLlOzZS6&currency=EUR&components=buttons"
+    data-sdk-integration-source="button-factory"
+></script>
+<script src="/javascript/pay.js" type="text/javascript"></script>
+
+<script>
+$(document).ready(function() {
+    // 检查URL中是否有error参数
+    var urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('error') === 'payment_failed') {
+        layer.msg('¡Error en el pago! El pago no se ha podido completar. Por favor, inténtelo de nuevo o contacte con soporte.', {
+            icon: 2,
+            time: 5000
+        });
+        // 移除URL中的error参数，避免刷新页面时再次显示提示
+        var newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
+        window.history.replaceState({path: newUrl}, '', newUrl);
+        
+        // 检查并恢复登录状态
+        checkAndRestoreLoginState();
+    } else if (urlParams.get('error') === 'payment_cancelled') {
+        layer.msg('Pago cancelado. Puede intentarlo de nuevo cuando lo desee.', {
+            icon: 0,
+            time: 3000
+        });
+        // 移除URL中的error参数，避免刷新页面时再次显示提示
+        var newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
+        window.history.replaceState({path: newUrl}, '', newUrl);
+        
+        // 检查并恢复登录状态
+        checkAndRestoreLoginState();
+    } else if (urlParams.get('paySuccess') === 'true') {
+        // 支付成功返回时恢复登录状态
+        checkAndRestoreLoginState();
+        layer.msg('¡Pago completado con éxito!', {
+            icon: 1,
+            time: 3000
+        });
+        // 移除URL中的参数
+        var newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
+        window.history.replaceState({path: newUrl}, '', newUrl);
+    }
+    
+    // 默认选中第一个充值选项
+    $("#ulCurrency li:first").addClass("on");
+    
+    // 初始化PayPal按钮（默认10欧元）
+    // 使用导入的全局函数，而不是自定义的函数
+    initPayPalButton(10, "EUR", UserPay.calculateCoins(10));
+    
+    // 绑定充值金额点击事件
+    $("#ulCurrency li").click(function() {
+        // 移除其他选项的选中状态
+        $("#ulCurrency li").removeClass("on");
+        // 添加当前选项的选中状态
+        $(this).addClass("on");
+        
+        // 获取选中的金额和货币
+        var amount = parseInt($(this).attr("vals"));
+        var currency = $(this).data("currency");
+        
+        // 更新表单隐藏字段
+        $("#pValue").val(amount);
+        $("#currencyType").val(currency);
+        
+        // 更新显示的金额和获得的X Coins
+        var coinsAmount = UserPay.calculateCoins(amount);
+        $("#showTotal").text(amount + "€");
+        $("#showRemark").text(coinsAmount + " X Coins");
+        
+        // 重新初始化PayPal按钮
+        // 使用导入的原始函数，修复支付错误
+        initPayPalButton(amount, currency, coinsAmount);
+    });
+    
+    // 先尝试从缓存中加载用户信息
+    loadUserInfoFromCache();
+    
+    // 然后异步获取最新的用户信息
+    loadUserInfoFromServer();
+
+    // 在页面加载完成后保存登录状态到sessionStorage
+    // sessionStorage在页面关闭前都会保持，包括重定向
+    saveLoginStateToSession();
+    
+    // 为原始的PayPal集成添加事件钩子
+    attachPayPalHooks();
+});
+
+// 添加PayPal支付事件钩子，保持登录状态
+function attachPayPalHooks() {
+    // 监听PayPal按钮的点击事件
+    document.addEventListener('paypal-button-click', function() {
+        saveLoginStateToSession();
+    });
+    
+    // 在window对象上添加全局回调函数
+    window.onPayPalComplete = function() {
+        checkAndRestoreLoginState();
+        saveLoginStateToSession();
+        return true;
+    };
+    
+    window.onPayPalError = function() {
+        checkAndRestoreLoginState();
+        return true;
+    };
+    
+    window.onPayPalCancel = function() {
+        checkAndRestoreLoginState();
+        return true;
+    };
+}
+
+// 在页面加载时保存登录状态到sessionStorage
+function saveLoginStateToSession() {
+    try {
+        // 如果localStorage中有登录信息，复制到sessionStorage
+        var isLoggedIn = localStorage.getItem('isLoggedIn');
+        var userInfo = localStorage.getItem('userInfo');
+        var userInfoCache = localStorage.getItem('userInfoCache');
+        
+        if (isLoggedIn) {
+            sessionStorage.setItem('isLoggedIn_backup', isLoggedIn);
+        }
+        
+        if (userInfo) {
+            sessionStorage.setItem('userInfo_backup', userInfo);
+        }
+        
+        if (userInfoCache) {
+            sessionStorage.setItem('userInfoCache_backup', userInfoCache);
+        }
+    } catch (e) {
+        console.error("Error saving login state to session:", e);
+    }
+}
+
+// 检查并恢复登录状态
+function checkAndRestoreLoginState() {
+    try {
+        // 检查localStorage中的登录状态是否丢失
+        var isLoggedIn = localStorage.getItem('isLoggedIn');
+        
+        // 如果登录状态丢失但sessionStorage中有备份，则恢复
+        if ((!isLoggedIn || isLoggedIn !== 'true') && sessionStorage.getItem('isLoggedIn_backup') === 'true') {
+            // 从sessionStorage恢复登录信息到localStorage
+            localStorage.setItem('isLoggedIn', sessionStorage.getItem('isLoggedIn_backup'));
+            
+            if (sessionStorage.getItem('userInfo_backup')) {
+                localStorage.setItem('userInfo', sessionStorage.getItem('userInfo_backup'));
+            }
+            
+            if (sessionStorage.getItem('userInfoCache_backup')) {
+                localStorage.setItem('userInfoCache', sessionStorage.getItem('userInfoCache_backup'));
+            }
+            
+            console.log("Login state restored from session storage");
+            return true;
+        }
+        return false;
+    } catch (e) {
+        console.error("Error restoring login state:", e);
+        return false;
+    }
+}
+
+// 从缓存中加载用户信息
+function loadUserInfoFromCache() {
+    try {
+        var cachedInfo = localStorage.getItem('userInfoCache');
+        if (cachedInfo) {
+            var userInfo = JSON.parse(cachedInfo);
+            
+            // 检查缓存是否过期（10分钟）
+            var now = new Date().getTime();
+            var cacheTime = userInfo.timestamp || 0;
+            
+            if (now - cacheTime < 10 * 60 * 1000) { // 10分钟内的缓存有效
+                // 显示缓存的用户信息
+                $("#my_name").text(userInfo.nickName || "");
+                $("#accountBalance").text(userInfo.accountBalance || "0");
+                return true;
+            }
+        }
+    } catch (e) {
+        console.error("Error loading cached user info:", e);
+    }
+    
+    // 如果没有缓存或缓存已过期，显示加载中状态
+    $("#accountBalance").html('<i class="loading-spinner"></i>');
+    return false;
+}
+
+// 从服务器获取最新的用户信息
+function loadUserInfoFromServer() {
+    $.ajax({
+        type: "GET",
+        url: "/user/userInfo",
+        dataType: "json",
+        success: function(data) {
+            if (data.code == 200) {
+                // 更新显示
+                $("#my_name").text(data.data.nickName || data.data.username);
+                $("#accountBalance").text(data.data.accountBalance);
+                
+                // 更新缓存
+                var userInfo = {
+                    nickName: data.data.nickName || data.data.username,
+                    accountBalance: data.data.accountBalance,
+                    userPhoto: data.data.userPhoto,
+                    timestamp: new Date().getTime()
+                };
+                localStorage.setItem('userInfoCache', JSON.stringify(userInfo));
+                
+                // 同时更新登录状态
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('userInfo', JSON.stringify({
+                    username: data.data.username
+                }));
+                
+                // 同时备份到sessionStorage
+                saveLoginStateToSession();
+            } else if (data.code == 1001) {
+                // 先尝试恢复登录状态
+                if (checkAndRestoreLoginState()) {
+                    // 如果成功恢复了登录状态，重新加载页面
+                    location.reload();
+                    return;
+                }
+                
+                // 未登录，跳转到登录页
+                window.location.href = '/user/login.html?originUrl=' + encodeURIComponent(window.location.href);
+            }
+        },
+        error: function() {
+            // 如果请求失败但有缓存数据，保持缓存数据显示
+            // 如果没有缓存数据，显示错误信息
+            if ($("#accountBalance").html() === '<i class="loading-spinner"></i>') {
+                $("#accountBalance").text("Error");
+            }
+        }
+    });
+}
+
+// 显示结果消息
+function resultMessage(message) {
+    document.getElementById("result-message").innerHTML = message;
+}
+</script>
+</body>
+</html>

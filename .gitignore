@@ -1,0 +1,17 @@
+# Logs
+**/logs/
+*.log
+
+# Process IDs
+*.pid
+
+# Temporary files
+**/temp/
+**/tmp/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Large binaries (Optional: remove if you want to keep them on GitHub)
+# *.jar

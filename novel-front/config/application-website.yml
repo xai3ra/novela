@@ -1,0 +1,12 @@
+#网站配置
+website:
+  #网站名
+  name: Novela
+  #域名
+  domain: www.novela.com
+  #SEO关键词
+  keyword: ${website.name},novelas,novelas CMS,novelas gratis,novels,novel
+  #SEO描述
+  description: ${website.name}Novela es una página dedicada a la publicación de novelas originales escritas por lectores.
+  #联系QQ
+  
