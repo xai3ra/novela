@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: novela
+    runtime: docker
+    envVars:
+      - key: PORT
+        value: "8085"
+      - key: SPRING_PROFILES_ACTIVE
+        value: "prod"
+    # Example DB vars (User needs to create a DB and link it)
+    #  - fromDatabase:
+    #      name: novela-db
+    #      property: connectionString
