@@ -5,9 +5,19 @@ services:
     envVars:
       - key: PORT
         value: "8085"
+      - key: SERVER_PORT
+        value: "8085"
       - key: SPRING_PROFILES_ACTIVE
         value: "prod"
-    # Example DB vars (User needs to create a DB and link it)
-    #  - fromDatabase:
-    #      name: novela-db
-    #      property: connectionString
+      - key: MYSQL_URL
+        value: "jdbc:mysql://gateway01.eu-central-1.prod.aws.tidbcloud.com:4000/sys?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=Asia/Shanghai"
+      - key: MYSQL_USER
+        value: "33sFJPhwGTrKt2X.root"
+      - key: MYSQL_PASSWORD
+        value: "ssSd1AnwxM0T4uMa"
+      - key: REDIS_HOST
+        sync: false
+      - key: REDIS_PORT
+        sync: false
+      - key: REDIS_PASSWORD
+        sync: false

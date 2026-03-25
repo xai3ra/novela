@@ -4,14 +4,17 @@ server:
 
 #不分表的数据库配置
 spring:
+  # 开启延迟加载，大幅降低冷启动时间
+  main:
+    lazy-initialization: true
   datasource:
-    url: jdbc:mysql://127.0.0.1:3306/novel_plus?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
-    username: root
-    password: Xx851567251
+    url: ${MYSQL_URL:jdbc:mysql://127.0.0.1:3306/novel_plus?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=Asia/Shanghai}
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:Xx851567251}
   redis:
-    host: 127.0.0.1
-    port: 6379
-    password: 
+    host: ${REDIS_HOST:127.0.0.1}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}
 
 ####使用shardingJdbc时，
 ####所有的jdbcType都不能是LONGVARCHAR,否则会导致java.io.NotSerializableException: java.io.StringReader错误
@@ -20,9 +23,9 @@ sharding:
   jdbc:
     datasource:
       ds0:
-        jdbc-url: jdbc:mysql://localhost:3306/novel_plus?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
-        username: root
-        password: Xx851567251
+        jdbc-url: ${MYSQL_URL:jdbc:mysql://localhost:3306/novel_plus?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=Asia/Shanghai}
+        username: ${MYSQL_USER:root}
+        password: ${MYSQL_PASSWORD:Xx851567251}
 
 pic:
   save:
