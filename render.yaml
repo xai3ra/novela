@@ -10,7 +10,7 @@ services:
       - key: SPRING_PROFILES_ACTIVE
         value: "prod"
       - key: MYSQL_URL
-        value: "jdbc:mysql://gateway01.eu-central-1.prod.aws.tidbcloud.com:4000/sys?useUnicode=true&characterEncoding=utf-8&useSSL=true&serverTimezone=Asia/Shanghai"
+        value: "jdbc:mysql://gateway01.eu-central-1.prod.aws.tidbcloud.com:4000/sys?useUnicode=true&characterEncoding=utf-8&useSSL=true&enabledTLSProtocols=TLSv1.2&tlsVersions=TLSv1.2&verifyServerCertificate=false&serverTimezone=Asia/Shanghai"
       - key: MYSQL_USER
         value: "33sFJPhwGTrKt2X.root"
       - key: MYSQL_PASSWORD
